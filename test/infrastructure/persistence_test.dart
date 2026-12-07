@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seikai/application/build_session.dart';
@@ -58,5 +60,27 @@ void main() {
     final card = await db.select(db.cards).getSingle();
     expect(card.reps, 1);
     expect(card.lapses, 0);
+  });
+
+  test('a Review survives closing and reopening the database file', () async {
+    final directory = await Directory.systemTemp.createTemp('seikai_test');
+    final file = File('${directory.path}/seikai.sqlite');
+    addTearDown(() => directory.delete(recursive: true));
+
+    final now = DateTime.now();
+    final first = AppDatabase(NativeDatabase(file));
+    await WalkingSkeletonSeeder(first).seedIfEmpty();
+    final sessionCard = await BuildSession(DriftStudyRepository(first))(now);
+    await SubmitAnswer(
+      reviews: DriftReviewRepository(first),
+      scheduler: const FixedScheduler(),
+    )(sessionCard: sessionCard!, chosen: 'kucing', responseMs: 900, now: now);
+    await first.close();
+
+    final reopened = AppDatabase(NativeDatabase(file));
+    addTearDown(reopened.close);
+
+    expect(await DriftReviewRepository(reopened).count(), 1);
+    expect(await DriftStudyRepository(reopened).nextDueCard(now), isNull);
   });
 }

@@ -76,4 +76,16 @@ void main() {
     expect(find.text('My deck'), findsOneWidget);
     expect(find.text('Choose the correct meaning'), findsOneWidget);
   });
+
+  testWidgets('falls back to English for an unsupported device language', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('ja')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+
+    await pumpApp(tester);
+
+    expect(find.text('My deck'), findsOneWidget);
+    expect(find.text('Choose the correct meaning'), findsOneWidget);
+  });
 }

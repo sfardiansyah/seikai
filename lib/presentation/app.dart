@@ -12,6 +12,14 @@ class SeikaiApp extends StatelessWidget {
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: const [Locale('id'), Locale('en')],
+      localeListResolutionCallback: (locales, supportedLocales) {
+        for (final locale in locales ?? const <Locale>[]) {
+          for (final supported in supportedLocales) {
+            if (locale.languageCode == supported.languageCode) return supported;
+          }
+        }
+        return const Locale('en');
+      },
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3F6B4F)),
       ),
