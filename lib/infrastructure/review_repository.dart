@@ -1,6 +1,5 @@
 import 'package:drift/drift.dart';
 
-import '../domain/grade.dart';
 import '../domain/repositories.dart';
 import '../domain/review.dart';
 import 'database.dart';
@@ -37,9 +36,7 @@ class DriftReviewRepository implements ReviewRepository {
               due: nextDue,
               lastReview: Value(review.reviewedAt),
               reps: card.reps + 1,
-              lapses: review.grade == Grade.again
-                  ? card.lapses + 1
-                  : card.lapses,
+              lapses: review.correct ? card.lapses : card.lapses + 1,
             ),
           );
     });

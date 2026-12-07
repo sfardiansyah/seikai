@@ -44,4 +44,19 @@ void main() {
       isNotNull,
     );
   });
+
+  test('a slow correct answer does not count as a lapse', () async {
+    final now = DateTime.now();
+    await WalkingSkeletonSeeder(db).seedIfEmpty();
+
+    final sessionCard = await BuildSession(DriftStudyRepository(db))(now);
+    await SubmitAnswer(
+      reviews: DriftReviewRepository(db),
+      scheduler: const FixedScheduler(),
+    )(sessionCard: sessionCard!, chosen: 'kucing', responseMs: 20000, now: now);
+
+    final card = await db.select(db.cards).getSingle();
+    expect(card.reps, 1);
+    expect(card.lapses, 0);
+  });
 }
