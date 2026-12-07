@@ -1,0 +1,79 @@
+import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:seikai/infrastructure/database.dart';
+import 'package:seikai/infrastructure/review_repository.dart';
+import 'package:seikai/infrastructure/seeder.dart';
+import 'package:seikai/infrastructure/study_repository.dart';
+import 'package:seikai/presentation/app.dart';
+import 'package:seikai/presentation/providers.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() async {
+    db = AppDatabase(NativeDatabase.memory());
+    await WalkingSkeletonSeeder(db).seedIfEmpty();
+  });
+
+  tearDown(() => db.close());
+
+  Future<void> pumpApp(WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          studyRepositoryProvider.overrideWithValue(DriftStudyRepository(db)),
+          reviewRepositoryProvider.overrideWithValue(DriftReviewRepository(db)),
+        ],
+        child: const SeikaiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('reviews the hardcoded Card and keeps the Review after restart', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('id')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+
+    await pumpApp(tester);
+
+    expect(find.text('猫'), findsOneWidget);
+    expect(find.text('Pilih arti yang benar'), findsOneWidget);
+    for (final option in ['kucing', 'anjing', 'burung', 'ikan']) {
+      expect(find.text(option), findsOneWidget);
+    }
+
+    await tester.tap(find.text('kucing'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Benar'), findsOneWidget);
+    expect(find.text('Berikutnya'), findsOneWidget);
+
+    await tester.tap(find.text('Berikutnya'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
+    expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpApp(tester);
+
+    expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
+    expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
+  });
+
+  testWidgets('falls back to English when the device is in English', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('en')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+
+    await pumpApp(tester);
+
+    expect(find.text('My deck'), findsOneWidget);
+    expect(find.text('Choose the correct meaning'), findsOneWidget);
+  });
+}

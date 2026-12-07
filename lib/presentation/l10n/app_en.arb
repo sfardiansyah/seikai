@@ -1,0 +1,13 @@
+{
+  "@@locale": "en",
+  "appTitle": "Seikai",
+  "deckTitle": "My deck",
+  "answerPrompt": "Choose the correct meaning",
+  "next": "Next",
+  "correct": "Correct",
+  "incorrect": "Wrong. The correct answer is: {answer}",
+  "noCardsDue": "No cards are due.",
+  "reviewCount": "Reviews saved: {count}",
+  "loadError": "Could not load the card.",
+  "retry": "Try again"
+}

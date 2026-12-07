@@ -1,0 +1,27 @@
+{
+  "@@locale": "id",
+  "appTitle": "Seikai",
+  "deckTitle": "Dek saya",
+  "answerPrompt": "Pilih arti yang benar",
+  "next": "Berikutnya",
+  "correct": "Benar",
+  "incorrect": "Salah. Jawaban yang benar: {answer}",
+  "@incorrect": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "noCardsDue": "Tidak ada kartu yang jatuh tempo.",
+  "reviewCount": "Ulasan tersimpan: {count}",
+  "@reviewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "loadError": "Kartu gagal dimuat.",
+  "retry": "Coba lagi"
+}
