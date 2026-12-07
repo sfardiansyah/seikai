@@ -1,5 +1,7 @@
 # Japanese Vocabulary Flashcards (v1)
 
+> Published as issue #1. The issue is canonical; this file is a local draft.
+
 ## Problem Statement
 
 An Indonesian learner of Japanese builds their own vocabulary decks, but plain flashcards ask for free recall and then require self-grading, which is unreliable and slow. Grading by hand also means the user decides their own difficulty, so the schedule inherits their optimism. Meanwhile, multiple-choice vocabulary apps usually ship fixed option sets that are either too easy or ambiguous, and the large Japanese–Indonesian dictionaries are online or proprietary.
