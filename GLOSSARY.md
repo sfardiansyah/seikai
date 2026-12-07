@@ -1,0 +1,73 @@
+# Flashcard
+
+A Japanese vocabulary trainer for Indonesian speakers. Each word is reviewed as multiple-choice questions in six directions, and the choice itself grades the card.
+
+## Language
+
+**Entry**:
+A vocabulary item the user inserts — one Japanese word with its reading and a gloss.
+_Avoid_: Note, vocab, word (when referring to the inserted item)
+
+**Deck**:
+A set of Entries the user studies together.
+_Avoid_: Collection, folder, list
+
+**Card**:
+One review direction over an Entry, pairing a prompt Face with an answer Face.
+_Avoid_: Question, item, note
+
+**Face**:
+One of the three things known about an Entry: its kanji spelling, its Reading, or its Gloss.
+_Avoid_: Field, side
+
+**Prompt Face**:
+The Face shown as the question.
+_Avoid_: Front, cue
+
+**Answer Face**:
+The Face the user must select from the options.
+_Avoid_: Back, target, answer
+
+**Decoy**:
+A wrong option on a Card.
+_Avoid_: Distractor, wrong answer, foil
+
+**Decoy Set**:
+The three Decoys stored for one Answer Face. Every Card with that Answer Face shares the set.
+_Avoid_: Options, choices
+
+**Gloss**:
+An Entry's meaning, written in Indonesian.
+_Avoid_: Definition, translation
+
+**Reading**:
+The kana spelling of an Entry.
+_Avoid_: Pronunciation, furigana (when referring to the value itself)
+
+**Furigana**:
+Kana shown above kanji to display the Reading.
+_Avoid_: Ruby, annotation
+
+**Romaji**:
+The Reading in Latin letters. Derived for display, never stored or studied.
+_Avoid_: Transliteration
+
+**Grade**:
+The outcome of a Review: again, hard, good, or easy.
+_Avoid_: Rating, score, ease, quality
+
+**Review**:
+One presentation of a Card in a Review Session, ending in a Grade.
+_Avoid_: Attempt, rep, answer
+
+**Review Session**:
+One sitting in which due Cards are shown until the queue empties.
+_Avoid_: Study session, run, batch
+
+**Candidate Pool**:
+The fixed set of dictionary words from which Decoys are drawn.
+_Avoid_: Pool, corpus
+
+**Gloss Language**:
+The language Glosses and gloss Decoys are written in. A Card's options always share one Gloss Language.
+_Avoid_: Locale (that is the UI language), translation
