@@ -167,6 +167,78 @@ abstract class AppLocalizations {
   /// **'Tulisan Jepang'**
   String get japaneseSpelling;
 
+  /// No description provided for @reading.
+  ///
+  /// In id, this message translates to:
+  /// **'Bacaan'**
+  String get reading;
+
+  /// No description provided for @gloss.
+  ///
+  /// In id, this message translates to:
+  /// **'Arti'**
+  String get gloss;
+
+  /// No description provided for @save.
+  ///
+  /// In id, this message translates to:
+  /// **'Simpan'**
+  String get save;
+
+  /// No description provided for @saveError.
+  ///
+  /// In id, this message translates to:
+  /// **'Entri gagal disimpan.'**
+  String get saveError;
+
+  /// No description provided for @duplicateEntry.
+  ///
+  /// In id, this message translates to:
+  /// **'Kata ini sudah ada di dek.'**
+  String get duplicateEntry;
+
+  /// No description provided for @noEntries.
+  ///
+  /// In id, this message translates to:
+  /// **'Belum ada entri. Tambahkan kata untuk mulai.'**
+  String get noEntries;
+
+  /// No description provided for @review.
+  ///
+  /// In id, this message translates to:
+  /// **'Ulasan'**
+  String get review;
+
+  /// No description provided for @startReview.
+  ///
+  /// In id, this message translates to:
+  /// **'Mulai ulasan'**
+  String get startReview;
+
+  /// No description provided for @cardsCount.
+  ///
+  /// In id, this message translates to:
+  /// **'{count} kartu'**
+  String cardsCount(int count);
+
+  /// No description provided for @faceKanji.
+  ///
+  /// In id, this message translates to:
+  /// **'kanji'**
+  String get faceKanji;
+
+  /// No description provided for @faceReading.
+  ///
+  /// In id, this message translates to:
+  /// **'bacaan'**
+  String get faceReading;
+
+  /// No description provided for @faceGloss.
+  ///
+  /// In id, this message translates to:
+  /// **'arti'**
+  String get faceGloss;
+
   /// No description provided for @dictionaryNoMatch.
   ///
   /// In id, this message translates to:

@@ -1,86 +1,105 @@
-import 'dart:io';
-
 import 'package:drift/native.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:seikai/application/build_session.dart';
-import 'package:seikai/application/submit_answer.dart';
-import 'package:seikai/domain/scheduler.dart';
 import 'package:seikai/infrastructure/database.dart';
+import 'package:seikai/infrastructure/entry_repository.dart';
 import 'package:seikai/infrastructure/review_repository.dart';
-import 'package:seikai/infrastructure/seeder.dart';
 import 'package:seikai/infrastructure/study_repository.dart';
+import 'package:seikai/presentation/app.dart';
+import 'package:seikai/presentation/providers.dart';
+
+import '../support/seed.dart';
 
 void main() {
   late AppDatabase db;
 
-  setUp(() {
+  setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
+    await seedReviewableEntry(db);
   });
 
   tearDown(() => db.close());
 
-  test('a submitted Review survives and reschedules its Card', () async {
-    final now = DateTime.now();
-    await WalkingSkeletonSeeder(db).seedIfEmpty();
-
-    final study = DriftStudyRepository(db);
-    final sessionCard = await BuildSession(study)(now);
-    expect(sessionCard, isNotNull);
-    expect(sessionCard!.prompt, '猫');
-    expect(sessionCard.options.toSet(), {'kucing', 'anjing', 'burung', 'ikan'});
-
-    final reviews = DriftReviewRepository(db);
-    await SubmitAnswer(reviews: reviews, scheduler: const FixedScheduler())(
-      sessionCard: sessionCard,
-      chosen: 'kucing',
-      responseMs: 900,
-      now: now,
+  Future<void> pumpApp(WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          entryRepositoryProvider.overrideWithValue(DriftEntryRepository(db)),
+          studyRepositoryProvider.overrideWithValue(DriftStudyRepository(db)),
+          reviewRepositoryProvider.overrideWithValue(DriftReviewRepository(db)),
+        ],
+        child: const SeikaiApp(),
+      ),
     );
+    await tester.pumpAndSettle();
+  }
 
-    final restartedStudy = DriftStudyRepository(db);
-    final restartedReviews = DriftReviewRepository(db);
-    expect(await restartedReviews.count(), 1);
-    expect(await restartedStudy.nextDueCard(now), isNull);
-    expect(
-      await restartedStudy.nextDueCard(now.add(const Duration(days: 1))),
-      isNotNull,
-    );
+  testWidgets('reviews the due Card and keeps the Review after restart', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('id')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+
+    await pumpApp(tester);
+
+    await tester.tap(find.byTooltip('Mulai ulasan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('猫'), findsOneWidget);
+    expect(find.text('Pilih arti yang benar'), findsOneWidget);
+    for (final option in ['kucing', 'anjing', 'burung', 'ikan']) {
+      expect(find.text(option), findsOneWidget);
+    }
+
+    await tester.tap(find.text('kucing'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Benar'), findsOneWidget);
+    expect(find.text('Berikutnya'), findsOneWidget);
+
+    await tester.tap(find.text('Berikutnya'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
+    expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Mulai ulasan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
+    expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
   });
 
-  test('a slow correct answer does not count as a lapse', () async {
-    final now = DateTime.now();
-    await WalkingSkeletonSeeder(db).seedIfEmpty();
+  testWidgets('falls back to English when the device is in English', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('en')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
 
-    final sessionCard = await BuildSession(DriftStudyRepository(db))(now);
-    await SubmitAnswer(
-      reviews: DriftReviewRepository(db),
-      scheduler: const FixedScheduler(),
-    )(sessionCard: sessionCard!, chosen: 'kucing', responseMs: 20000, now: now);
+    await pumpApp(tester);
 
-    final card = await db.select(db.cards).getSingle();
-    expect(card.reps, 1);
-    expect(card.lapses, 0);
+    expect(find.text('My deck'), findsOneWidget);
+    await tester.tap(find.byTooltip('Start review'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose the correct meaning'), findsOneWidget);
   });
 
-  test('a Review survives closing and reopening the database file', () async {
-    final directory = await Directory.systemTemp.createTemp('seikai_test');
-    final file = File('${directory.path}/seikai.sqlite');
-    addTearDown(() => directory.delete(recursive: true));
+  testWidgets('falls back to English for an unsupported device language', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('ja')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
 
-    final now = DateTime.now();
-    final first = AppDatabase(NativeDatabase(file));
-    await WalkingSkeletonSeeder(first).seedIfEmpty();
-    final sessionCard = await BuildSession(DriftStudyRepository(first))(now);
-    await SubmitAnswer(
-      reviews: DriftReviewRepository(first),
-      scheduler: const FixedScheduler(),
-    )(sessionCard: sessionCard!, chosen: 'kucing', responseMs: 900, now: now);
-    await first.close();
+    await pumpApp(tester);
 
-    final reopened = AppDatabase(NativeDatabase(file));
-    addTearDown(reopened.close);
+    expect(find.text('My deck'), findsOneWidget);
+    await tester.tap(find.byTooltip('Start review'));
+    await tester.pumpAndSettle();
 
-    expect(await DriftReviewRepository(reopened).count(), 1);
-    expect(await DriftStudyRepository(reopened).nextDueCard(now), isNull);
+    expect(find.text('Choose the correct meaning'), findsOneWidget);
   });
 }

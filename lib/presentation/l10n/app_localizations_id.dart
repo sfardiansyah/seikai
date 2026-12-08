@@ -50,6 +50,44 @@ class AppLocalizationsId extends AppLocalizations {
   String get japaneseSpelling => 'Tulisan Jepang';
 
   @override
+  String get reading => 'Bacaan';
+
+  @override
+  String get gloss => 'Arti';
+
+  @override
+  String get save => 'Simpan';
+
+  @override
+  String get saveError => 'Entri gagal disimpan.';
+
+  @override
+  String get duplicateEntry => 'Kata ini sudah ada di dek.';
+
+  @override
+  String get noEntries => 'Belum ada entri. Tambahkan kata untuk mulai.';
+
+  @override
+  String get review => 'Ulasan';
+
+  @override
+  String get startReview => 'Mulai ulasan';
+
+  @override
+  String cardsCount(int count) {
+    return '$count kartu';
+  }
+
+  @override
+  String get faceKanji => 'kanji';
+
+  @override
+  String get faceReading => 'bacaan';
+
+  @override
+  String get faceGloss => 'arti';
+
+  @override
   String get dictionaryNoMatch => 'Tidak ada di kamus.';
 
   @override

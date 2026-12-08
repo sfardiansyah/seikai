@@ -15,18 +15,25 @@ class DriftStudyRepository implements StudyRepository {
   @override
   Future<Card?> nextDueCard(DateTime now) async {
     final row =
-        await (db.select(db.cards)
-              ..where((card) => card.due.isSmallerOrEqualValue(now))
-              ..orderBy([(card) => OrderingTerm.asc(card.due)])
+        await (db.select(db.cards).join([
+              innerJoin(
+                db.decoySets,
+                db.decoySets.entry.equalsExp(db.cards.entry) &
+                    db.decoySets.answerFace.equalsExp(db.cards.answerFace),
+              ),
+            ])
+              ..where(db.cards.due.isSmallerOrEqualValue(now))
+              ..orderBy([OrderingTerm.asc(db.cards.due)])
               ..limit(1))
             .getSingleOrNull();
     if (row == null) return null;
 
+    final card = row.readTable(db.cards);
     return Card(
-      id: row.id,
-      entryId: row.entry,
-      promptFace: Face.values.byName(row.promptFace),
-      answerFace: Face.values.byName(row.answerFace),
+      id: card.id,
+      entryId: card.entry,
+      promptFace: Face.values.byName(card.promptFace),
+      answerFace: Face.values.byName(card.answerFace),
     );
   }
 

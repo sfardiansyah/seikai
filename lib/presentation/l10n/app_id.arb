@@ -26,6 +26,25 @@
   "retry": "Coba lagi",
   "addEntry": "Tambah entri",
   "japaneseSpelling": "Tulisan Jepang",
+  "reading": "Bacaan",
+  "gloss": "Arti",
+  "save": "Simpan",
+  "saveError": "Entri gagal disimpan.",
+  "duplicateEntry": "Kata ini sudah ada di dek.",
+  "noEntries": "Belum ada entri. Tambahkan kata untuk mulai.",
+  "review": "Ulasan",
+  "startReview": "Mulai ulasan",
+  "cardsCount": "{count} kartu",
+  "@cardsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "faceKanji": "kanji",
+  "faceReading": "bacaan",
+  "faceGloss": "arti",
   "dictionaryNoMatch": "Tidak ada di kamus.",
   "lookupError": "Kamus gagal dimuat.",
   "jlptLevel": "JLPT N{level}",

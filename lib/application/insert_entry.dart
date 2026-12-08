@@ -1,0 +1,56 @@
+import '../domain/card.dart';
+import '../domain/entry.dart';
+import '../domain/repositories.dart';
+
+sealed class InsertResult {
+  const InsertResult();
+}
+
+final class EntryInserted extends InsertResult {
+  const EntryInserted(this.entry);
+
+  final Entry entry;
+}
+
+final class DuplicateEntry extends InsertResult {
+  const DuplicateEntry();
+}
+
+/// Turns user input into an Entry and its Cards. A word missing from the
+/// dictionary is normal input, not an error.
+class InsertEntry {
+  const InsertEntry(this.entries);
+
+  final EntryRepository entries;
+
+  Future<InsertResult> call({
+    required String kanji,
+    required String reading,
+    required String gloss,
+    required DateTime now,
+  }) async {
+    final spelling = kanji.trim();
+    final kana = reading.trim();
+    final meaning = gloss.trim();
+    if (spelling.isEmpty) {
+      throw ArgumentError.value(kanji, 'kanji', 'must not be blank');
+    }
+    if (meaning.isEmpty) {
+      throw ArgumentError.value(gloss, 'gloss', 'must not be blank');
+    }
+    if (await entries.findByKanji(spelling) != null) {
+      return const DuplicateEntry();
+    }
+    // shortcut: the duplicate check is read-then-write; the app has one local
+    // writer, add a unique index when sync or concurrent writers arrive.
+
+    final entry = Entry(
+      id: 0,
+      kanji: spelling,
+      reading: kana,
+      gloss: meaning,
+    );
+    final saved = await entries.add(entry, materialiseCards(entry), now);
+    return EntryInserted(saved);
+  }
+}

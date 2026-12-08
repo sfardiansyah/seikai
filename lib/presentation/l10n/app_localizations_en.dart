@@ -50,6 +50,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get japaneseSpelling => 'Japanese spelling';
 
   @override
+  String get reading => 'Reading';
+
+  @override
+  String get gloss => 'Meaning';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get saveError => 'Could not save the entry.';
+
+  @override
+  String get duplicateEntry => 'This word is already in your deck.';
+
+  @override
+  String get noEntries => 'No entries yet. Add a word to get started.';
+
+  @override
+  String get review => 'Review';
+
+  @override
+  String get startReview => 'Start review';
+
+  @override
+  String cardsCount(int count) {
+    return '$count cards';
+  }
+
+  @override
+  String get faceKanji => 'kanji';
+
+  @override
+  String get faceReading => 'reading';
+
+  @override
+  String get faceGloss => 'meaning';
+
+  @override
   String get dictionaryNoMatch => 'Not in the dictionary.';
 
   @override

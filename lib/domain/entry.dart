@@ -17,6 +17,9 @@ class Entry {
   final String gloss;
   final String glossLanguage;
 
+  /// A word the dictionary or the user left without kana has no Reading Face.
+  bool get hasReading => reading.isNotEmpty;
+
   String valueFor(Face face) => switch (face) {
     Face.kanji => kanji,
     Face.reading => reading,

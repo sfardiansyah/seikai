@@ -1,11 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/build_session.dart';
+import '../application/insert_entry.dart';
 import '../application/submit_answer.dart';
 import '../domain/dictionary.dart';
 import '../domain/grading.dart';
 import '../domain/repositories.dart';
 import '../domain/scheduler.dart';
+
+final entryRepositoryProvider = Provider<EntryRepository>(
+  (ref) =>
+      throw UnimplementedError('entryRepositoryProvider must be overridden'),
+);
 
 final studyRepositoryProvider = Provider<StudyRepository>(
   (ref) =>
@@ -25,6 +31,14 @@ final schedulerProvider = Provider<Scheduler>((ref) => const FixedScheduler());
 
 final gradingThresholdsProvider = Provider<GradingThresholds>(
   (ref) => const GradingThresholds(),
+);
+
+final insertEntryProvider = Provider<InsertEntry>(
+  (ref) => InsertEntry(ref.watch(entryRepositoryProvider)),
+);
+
+final entriesProvider = FutureProvider<List<EntryWithCards>>(
+  (ref) => ref.watch(entryRepositoryProvider).all(),
 );
 
 final buildSessionProvider = Provider<BuildSession>(

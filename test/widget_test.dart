@@ -3,18 +3,20 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:seikai/infrastructure/database.dart';
+import 'package:seikai/infrastructure/entry_repository.dart';
 import 'package:seikai/infrastructure/review_repository.dart';
-import 'package:seikai/infrastructure/seeder.dart';
 import 'package:seikai/infrastructure/study_repository.dart';
 import 'package:seikai/presentation/app.dart';
 import 'package:seikai/presentation/providers.dart';
+
+import 'support/seed.dart';
 
 void main() {
   late AppDatabase db;
 
   setUp(() async {
     db = AppDatabase(NativeDatabase.memory());
-    await WalkingSkeletonSeeder(db).seedIfEmpty();
+    await seedReviewableEntry(db);
   });
 
   tearDown(() => db.close());
@@ -23,6 +25,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          entryRepositoryProvider.overrideWithValue(DriftEntryRepository(db)),
           studyRepositoryProvider.overrideWithValue(DriftStudyRepository(db)),
           reviewRepositoryProvider.overrideWithValue(DriftReviewRepository(db)),
         ],
@@ -32,7 +35,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('reviews the hardcoded Card and keeps the Review after restart', (
+  testWidgets('reviews a due Card and keeps the Review after restart', (
     tester,
   ) async {
     tester.binding.platformDispatcher.localesTestValue = const [Locale('id')];
@@ -41,6 +44,9 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text('猫'), findsOneWidget);
+    await tester.tap(find.byTooltip('Mulai ulasan'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Pilih arti yang benar'), findsOneWidget);
     for (final option in ['kucing', 'anjing', 'burung', 'ikan']) {
       expect(find.text(option), findsOneWidget);
@@ -60,6 +66,8 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await pumpApp(tester);
+    await tester.tap(find.byTooltip('Mulai ulasan'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
     expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
@@ -74,6 +82,9 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text('My deck'), findsOneWidget);
+    await tester.tap(find.byTooltip('Start review'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Choose the correct meaning'), findsOneWidget);
   });
 
@@ -86,6 +97,9 @@ void main() {
     await pumpApp(tester);
 
     expect(find.text('My deck'), findsOneWidget);
+    await tester.tap(find.byTooltip('Start review'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Choose the correct meaning'), findsOneWidget);
   });
 }

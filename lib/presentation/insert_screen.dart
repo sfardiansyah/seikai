@@ -3,11 +3,18 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../application/insert_entry.dart';
 import '../domain/dictionary.dart';
 import 'l10n/app_localizations.dart';
 import 'providers.dart';
 
-/// Looks words up in the bundled dictionary while the user types.
+const _kanjiField = Key('entry.kanji');
+const _readingField = Key('entry.reading');
+const _glossField = Key('entry.gloss');
+const _saveButton = Key('entry.save');
+
+/// Looks words up in the bundled dictionary while the user types, then turns
+/// the form into an Entry with its six (or two) Cards.
 class InsertScreen extends ConsumerStatefulWidget {
   const InsertScreen({super.key});
 
@@ -16,30 +23,37 @@ class InsertScreen extends ConsumerStatefulWidget {
 }
 
 class _InsertScreenState extends ConsumerState<InsertScreen> {
-  final _controller = TextEditingController();
+  final _kanji = TextEditingController();
+  final _reading = TextEditingController();
+  final _gloss = TextEditingController();
   Timer? _debounce;
   int _request = 0;
   List<DictionaryWord>? _matches;
   bool _failed = false;
+  bool _readingEdited = false;
+  bool _saving = false;
 
   @override
   void dispose() {
     _debounce?.cancel();
-    _controller.dispose();
+    _kanji.dispose();
+    _reading.dispose();
+    _gloss.dispose();
     super.dispose();
   }
 
-  void _onChanged(String text) {
+  void _onKanjiChanged(String text) {
     _debounce?.cancel();
     final request = ++_request;
     final query = text.trim();
-    if (query.isEmpty) {
-      setState(() {
+    setState(() {
+      if (query.isEmpty) {
         _matches = null;
         _failed = false;
-      });
-      return;
-    }
+      }
+      if (!_readingEdited) _reading.text = '';
+    });
+    if (query.isEmpty) return;
     _debounce = Timer(
       const Duration(milliseconds: 250),
       () => _lookup(query, request),
@@ -53,6 +67,12 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
       setState(() {
         _matches = matches;
         _failed = false;
+        if (!_readingEdited) {
+          final exact = matches
+              .where((word) => word.headword == query)
+              .firstOrNull;
+          _reading.text = exact?.reading ?? '';
+        }
       });
     } catch (_) {
       if (!mounted || request != _request) return;
@@ -63,22 +83,105 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
     }
   }
 
+  void _select(DictionaryWord word) {
+    setState(() {
+      _kanji.text = word.headword;
+      _reading.text = word.reading;
+      _readingEdited = false;
+      _matches = null;
+      _failed = false;
+    });
+  }
+
+  Future<void> _save() async {
+    final l10n = AppLocalizations.of(context);
+    final kanji = _kanji.text.trim();
+    final gloss = _gloss.text.trim();
+    if (_saving || kanji.isEmpty || gloss.isEmpty) return;
+
+    setState(() => _saving = true);
+    try {
+      final result = await ref.read(insertEntryProvider)(
+        kanji: kanji,
+        reading: _reading.text,
+        gloss: gloss,
+        now: DateTime.now(),
+      );
+      if (!mounted) return;
+      setState(() => _saving = false);
+      switch (result) {
+        case EntryInserted():
+          ref.invalidate(entriesProvider);
+          Navigator.of(context).maybePop();
+        case DuplicateEntry():
+          _show(l10n.duplicateEntry);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      _show(l10n.saveError);
+    }
+  }
+
+  void _show(String message) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final canSave =
+        !_saving &&
+        _kanji.text.trim().isNotEmpty &&
+        _gloss.text.trim().isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.addEntry)),
+      appBar: AppBar(
+        title: Text(l10n.addEntry),
+        actions: [
+          TextButton(
+            key: _saveButton,
+            onPressed: canSave ? _save : null,
+            child: Text(l10n.save),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(24),
           children: [
             TextField(
-              controller: _controller,
+              key: _kanjiField,
+              controller: _kanji,
               autofocus: true,
-              onChanged: _onChanged,
+              onChanged: _onKanjiChanged,
               decoration: InputDecoration(
                 labelText: l10n.japaneseSpelling,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              key: _readingField,
+              controller: _reading,
+              onChanged: (_) {
+                _readingEdited = true;
+                setState(() {});
+              },
+              decoration: InputDecoration(
+                labelText: l10n.reading,
+                border: const OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              key: _glossField,
+              controller: _gloss,
+              onChanged: (_) => setState(() {}),
+              decoration: InputDecoration(
+                labelText: l10n.gloss,
                 border: const OutlineInputBorder(),
               ),
             ),
@@ -91,7 +194,8 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
             else if (_matches case final matches? when matches.isEmpty)
               Text(l10n.dictionaryNoMatch)
             else if (_matches case final matches?)
-              for (final word in matches) _Suggestion(word: word),
+              for (final word in matches)
+                _Suggestion(word: word, onTap: () => _select(word)),
           ],
         ),
       ),
@@ -100,9 +204,10 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
 }
 
 class _Suggestion extends StatelessWidget {
-  const _Suggestion({required this.word});
+  const _Suggestion({required this.word, required this.onTap});
 
   final DictionaryWord word;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +219,11 @@ class _Suggestion extends StatelessWidget {
     ].join(' · ');
 
     return Card(
-      child: ListTile(title: Text(word.headword), subtitle: Text(details)),
+      child: ListTile(
+        title: Text(word.headword),
+        subtitle: Text(details),
+        onTap: onTap,
+      ),
     );
   }
 }

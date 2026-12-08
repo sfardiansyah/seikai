@@ -1,0 +1,129 @@
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:seikai/domain/card.dart';
+import 'package:seikai/domain/dictionary.dart';
+import 'package:seikai/domain/entry.dart';
+import 'package:seikai/infrastructure/database.dart';
+import 'package:seikai/infrastructure/entry_repository.dart';
+import 'package:seikai/infrastructure/review_repository.dart';
+import 'package:seikai/infrastructure/study_repository.dart';
+import 'package:seikai/presentation/app.dart';
+import 'package:seikai/presentation/deck_screen.dart';
+import 'package:seikai/presentation/l10n/app_localizations.dart';
+import 'package:seikai/presentation/providers.dart';
+
+import '../support/seed.dart';
+
+void main() {
+  late AppDatabase db;
+
+  setUp(() {
+    db = AppDatabase(NativeDatabase.memory());
+  });
+
+  tearDown(() => db.close());
+
+  Future<void> pumpDeck(WidgetTester tester) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          entryRepositoryProvider.overrideWithValue(DriftEntryRepository(db)),
+          studyRepositoryProvider.overrideWithValue(DriftStudyRepository(db)),
+          reviewRepositoryProvider.overrideWithValue(
+            DriftReviewRepository(db),
+          ),
+        ],
+        child: MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('id'),
+          home: const DeckScreen(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('the deck lists each Entry and its Cards', (tester) async {
+    final entries = DriftEntryRepository(db);
+    final now = DateTime.now();
+    const word = Entry(id: 0, kanji: '猫', reading: 'ねこ', gloss: 'kucing');
+    const bare = Entry(id: 0, kanji: 'きつね', reading: '', gloss: 'rubah');
+    await entries.add(word, materialiseCards(word), now);
+    await entries.add(bare, materialiseCards(bare), now);
+
+    await pumpDeck(tester);
+
+    expect(find.text('猫'), findsOneWidget);
+    expect(find.text('きつね'), findsOneWidget);
+    expect(find.text('6 kartu'), findsOneWidget);
+    expect(find.text('2 kartu'), findsOneWidget);
+    expect(find.textContaining('bacaan → arti'), findsOneWidget);
+    expect(find.text('kanji → arti · arti → kanji'), findsOneWidget);
+  });
+
+  testWidgets('an empty deck invites the user to add a word', (tester) async {
+    await pumpDeck(tester);
+
+    expect(find.text('Belum ada entri. Tambahkan kata untuk mulai.'), findsOneWidget);
+  });
+
+  testWidgets('the review action shows due Cards', (tester) async {
+    await seedReviewableEntry(db);
+    await pumpDeck(tester);
+
+    await tester.tap(find.byTooltip('Mulai ulasan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('猫'), findsOneWidget);
+    expect(find.text('Pilih arti yang benar'), findsOneWidget);
+  });
+
+  testWidgets('saving a word from the insert flow adds it to the deck', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('id')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          entryRepositoryProvider.overrideWithValue(DriftEntryRepository(db)),
+          studyRepositoryProvider.overrideWithValue(DriftStudyRepository(db)),
+          reviewRepositoryProvider.overrideWithValue(
+            DriftReviewRepository(db),
+          ),
+          readingSourceProvider.overrideWithValue(const _EmptyReadingSource()),
+        ],
+        child: const SeikaiApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Tambah entri'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const Key('entry.kanji')), '犬');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.enterText(find.byKey(const Key('entry.reading')), 'いぬ');
+    await tester.enterText(find.byKey(const Key('entry.gloss')), 'anjing');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('entry.save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('犬'), findsOneWidget);
+    expect(find.text('いぬ'), findsOneWidget);
+    expect(find.text('6 kartu'), findsOneWidget);
+  });
+}
+
+class _EmptyReadingSource implements ReadingSource {
+  const _EmptyReadingSource();
+
+  @override
+  Future<List<DictionaryWord>> search(String text) async => const [];
+
+  @override
+  Future<List<DictionaryWord>> homophones(String reading) async => const [];
+}
+

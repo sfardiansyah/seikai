@@ -3,8 +3,13 @@
 Japanese vocabulary flashcards for Indonesian speakers. Each word is reviewed as
 multiple-choice questions, and the choice itself grades the card.
 
-This is the walking skeleton: one hardcoded Entry, one Card, four options, a
-persisted Review, and a fixed one-day schedule.
+This is the insert flow: type a Japanese word, accept or edit the suggested
+Reading, type an Indonesian gloss, and the Entry materialises six Cards (two
+when it has no Reading). The deck lists what has been added; the review screen
+still uses the walking-skeleton scheduler.
+
+Decoy generation is the next slice, so newly inserted Cards stay out of the
+review queue until they have a Decoy Set.
 
 ## Run
 
