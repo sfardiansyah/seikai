@@ -6,6 +6,7 @@ import '../domain/card.dart' as domain;
 import '../domain/entry.dart';
 import '../domain/face.dart';
 import 'embedding_spike_screen.dart';
+import 'bake_off_screen.dart';
 import 'insert_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'load_error.dart';
@@ -38,6 +39,16 @@ class DeckScreen extends ConsumerWidget {
               MaterialPageRoute<void>(builder: (_) => const InsertScreen()),
             ),
           ),
+          if (kDebugMode)
+            IconButton(
+              tooltip: 'Model bake-off',
+              icon: const Icon(Icons.science),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const BakeOffScreen(),
+                ),
+              ),
+            ),
           if (kDebugMode)
             IconButton(
               tooltip: 'Ruri embedding spike',

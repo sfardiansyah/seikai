@@ -48,6 +48,8 @@ dependencies:
   crypto: ^3.0.8
   path_provider: ^2.1.6
   sqlite3: ^3.9.3
+  flutter_edge_ai: ^2.8.0
+  flutter_edge_ai_litertlm: ^1.23.1
 
 dev_dependencies:
   flutter_test:
