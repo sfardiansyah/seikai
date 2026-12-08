@@ -10,7 +10,10 @@ pack are prefilled. The deck lists what has been added; the review screen still
 uses the walking-skeleton scheduler.
 
 Decoy generation is the next slice, so newly inserted Cards stay out of the
-review queue until they have a Decoy Set.
+review queue until they have a Decoy Set. The on-device plan for that slice is
+in [docs/plans/on-device-decoy-pipeline.md](docs/plans/on-device-decoy-pipeline.md);
+the first model bake-off is in
+[docs/experiments/2026-12-08-on-device-model-bake-off.md](docs/experiments/2026-12-08-on-device-model-bake-off.md).
 
 ## Run
 
