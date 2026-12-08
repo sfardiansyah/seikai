@@ -37,7 +37,7 @@ The Face the user must select from the options.
 _Avoid_: Back, target, answer
 
 **Decoy**:
-A wrong option on a Card.
+A wrong option on a Card; never a valid alternative answer to its prompt.
 _Avoid_: Distractor, wrong answer, foil
 
 **Decoy Set**:
@@ -45,8 +45,12 @@ The three Decoys stored for one Answer Face. Every Card with that Answer Face sh
 _Avoid_: Options, choices
 
 **Gloss**:
-An Entry's meaning, written in Indonesian.
+An Entry's meaning, written in the Entry's Gloss Language.
 _Avoid_: Definition, translation
+
+**Entry Check**:
+An advisory check of an Entry's kanji, Reading and Gloss against the Dictionary Pack and the on-device Model. It never blocks saving.
+_Avoid_: Validation, lint
 
 **Reading**:
 The kana spelling of an Entry.
@@ -89,5 +93,17 @@ The N5–N1 band a Dictionary Word is assigned to.
 _Avoid_: Difficulty
 
 **Gloss Language**:
-The language Glosses and gloss Decoys are written in. A Card's options always share one Gloss Language.
+The language an Entry's Gloss and gloss Decoys are written in. One per Entry; a Card's options always share it.
 _Avoid_: Locale (that is the UI language), translation
+
+**Reviewable Entry**:
+An Entry whose every existing Answer Face has a Decoy Set. Only the Cards of a Reviewable Entry enter a Review Session.
+_Avoid_: Ready, complete
+
+**Model Pack**:
+The downloaded on-device model weights and tokenizer used for Entry Checks and Decoy generation.
+_Avoid_: AI, LLM (when referring to the shipped asset)
+
+**Fallback Decoys**:
+Dictionary-based or deterministic Decoys used when the Model Pack is unavailable or cannot produce a valid Decoy Set.
+_Avoid_: Temporary decoys, offline decoys
