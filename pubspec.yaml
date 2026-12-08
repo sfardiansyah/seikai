@@ -41,6 +41,9 @@ dependencies:
   intl: ^0.20.3
   flutter_localizations:
     sdk: flutter
+  flutter_onnxruntime: ^1.10.0
+  dart_sentencepiece_tokenizer: ^1.4.1
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:

@@ -1,8 +1,10 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../application/build_session.dart';
 import '../domain/review.dart';
+import 'embedding_spike_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'providers.dart';
 
@@ -84,7 +86,21 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
     });
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.deckTitle)),
+      appBar: AppBar(
+        title: Text(l10n.deckTitle),
+        actions: [
+          if (kDebugMode)
+            IconButton(
+              tooltip: 'Ruri embedding spike',
+              icon: const Icon(Icons.science_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const EmbeddingSpikeScreen(),
+                ),
+              ),
+            ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
