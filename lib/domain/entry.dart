@@ -17,8 +17,9 @@ class Entry {
   final String gloss;
   final String glossLanguage;
 
-  /// A word the dictionary or the user left without kana has no Reading Face.
-  bool get hasReading => reading.isNotEmpty;
+  /// A word the dictionary or the user left without kana, or a kana-only word
+  /// whose spelling is already its Reading, has no separate Reading Face.
+  bool get hasReading => reading.isNotEmpty && reading != kanji;
 
   /// A stored Entry's copy of [entry] with its new [id].
   Entry withId(int id) => Entry(

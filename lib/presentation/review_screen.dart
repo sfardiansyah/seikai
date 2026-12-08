@@ -14,7 +14,8 @@ class ReviewScreen extends ConsumerStatefulWidget {
   ConsumerState<ReviewScreen> createState() => _ReviewScreenState();
 }
 
-class _ReviewScreenState extends ConsumerState<ReviewScreen> {
+class _ReviewScreenState extends ConsumerState<ReviewScreen>
+    with WidgetsBindingObserver {
   final Stopwatch _responseTime = Stopwatch();
   int? _shownCardId;
   Review? _review;
@@ -22,7 +23,33 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   bool _submitting = false;
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // The provider outlives this screen; without this a cached session would
+    // replay a Card the user already answered.
+    ref.invalidate(sessionProvider);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.resumed:
+        if (_review == null && !_submitting && _shownCardId != null) {
+          _responseTime.start();
+        }
+      case AppLifecycleState.inactive:
+      case AppLifecycleState.hidden:
+      case AppLifecycleState.paused:
+        _responseTime.stop();
+      case AppLifecycleState.detached:
+        break;
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _responseTime.stop();
     super.dispose();
   }
@@ -46,6 +73,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
         _chosen = option;
         _submitting = false;
       });
+      ref.invalidate(reviewCountProvider);
     } catch (_) {
       if (!mounted) return;
       setState(() => _submitting = false);

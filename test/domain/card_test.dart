@@ -28,4 +28,13 @@ void main() {
       ]);
     },
   );
+
+  test('a kana-only word whose Reading equals its spelling has two Cards', () {
+    const entry = Entry(id: 1, kanji: 'する', reading: 'する', gloss: 'melakukan');
+
+    expect(materialiseCards(entry), const [
+      CardDirection(Face.kanji, Face.gloss),
+      CardDirection(Face.gloss, Face.kanji),
+    ]);
+  });
 }

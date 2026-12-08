@@ -41,8 +41,11 @@ dependencies:
   intl: ^0.20.3
   flutter_localizations:
     sdk: flutter
+  # shortcut: these back the debug-only Ruri spike and add ~27 MB per ABI to
+  # every release; decoy generation promotes the spike to a shipped feature.
   flutter_onnxruntime: ^1.10.0
   dart_sentencepiece_tokenizer: ^1.4.1
+  crypto: ^3.0.8
   path_provider: ^2.1.6
   sqlite3: ^3.9.3
 

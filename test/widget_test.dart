@@ -73,6 +73,56 @@ void main() {
     expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
   });
 
+  testWidgets('reopening review does not replay an answered Card', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('id')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+
+    await pumpApp(tester);
+
+    await tester.tap(find.byTooltip('Mulai ulasan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('kucing'));
+    await tester.pumpAndSettle();
+    expect(find.text('Benar'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Mulai ulasan'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tidak ada kartu yang jatuh tempo.'), findsOneWidget);
+    expect(find.text('Ulasan tersimpan: 1'), findsOneWidget);
+  });
+
+  testWidgets('background time is excluded from the response time', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localesTestValue = const [Locale('id')];
+    addTearDown(tester.binding.platformDispatcher.clearLocalesTestValue);
+
+    await pumpApp(tester);
+    await tester.tap(find.byTooltip('Mulai ulasan'));
+    await tester.pumpAndSettle();
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 1500)),
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+
+    await tester.tap(find.text('kucing'));
+    await tester.pumpAndSettle();
+
+    final review = (await db.select(db.reviews).get()).single;
+    expect(review.correct, isTrue);
+    expect(review.responseMs, lessThan(1000));
+  });
+
   testWidgets('falls back to English when the device is in English', (
     tester,
   ) async {
