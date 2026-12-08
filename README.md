@@ -32,11 +32,25 @@ dart run tool/build_dictionary.dart \
   --out assets/dictionary/core.sqlite
 ```
 
-Inputs:
+Inputs are the JMdict and JLPT sources credited below. The script keeps only
+the levels passed with `--levels` (default `5,4`).
 
-- JMdict via [jmdict-simplified](https://github.com/scriptin/jmdict-simplified)
-  (`jmdict-eng-*.json`, CC BY-SA 4.0).
-- JLPT levels via [Bluskyo/JLPT_Vocabulary](https://github.com/Bluskyo/JLPT_Vocabulary)
-  (`JLPT_vocab_ALL.json`, tanos lists, CC BY).
+## Dictionary data and licences
 
-The script keeps only the levels passed with `--levels` (default `5,4`).
+The bundled `assets/dictionary/core.sqlite` is a modified, reduced subset of:
+
+- **JMdict**, © Electronic Dictionary Research and Development Group (EDRDG),
+  via [jmdict-simplified](https://github.com/scriptin/jmdict-simplified),
+  licensed under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  Changes: reduced to the N5–N4 word list, English glosses dropped, readings
+  and parts of speech normalised into the app's pack schema, and JLPT levels
+  joined in.
+- **JLPT vocabulary lists** by Jonathan Waller
+  ([tanos.co.uk](https://www.tanos.co.uk/jlpt/)), licensed under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), distributed as
+  JSON by [Bluskyo/JLPT_Vocabulary](https://github.com/Bluskyo/JLPT_Vocabulary)
+  (MIT).
+
+The generated pack is distributed under the same CC BY-SA 4.0 terms as JMdict.
+The app code is separate from that data licence.
