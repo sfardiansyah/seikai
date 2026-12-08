@@ -29,7 +29,9 @@ void main() {
 
     final setId = await db
         .into(db.decoySets)
-        .insert(DecoySetsCompanion.insert(entry: saved.id, answerFace: 'gloss'));
+        .insert(
+          DecoySetsCompanion.insert(entry: saved.id, answerFace: 'gloss'),
+        );
     for (final text in ['anjing', 'burung', 'ikan']) {
       await db
           .into(db.decoys)

@@ -28,23 +28,29 @@ void main() {
     expect(saved.reading, 'ねこ');
     expect(saved.gloss, 'kucing');
     expect(entries.cardsFor(saved.id), hasLength(6));
-    expect(entries.cardsFor(saved.id), contains(const CardFaces(Face.reading, Face.gloss)));
-  });
-
-  test('a word without a Reading becomes only the two answerable Cards', () async {
-    final result = await insertEntry(
-      kanji: 'ねこ',
-      reading: '',
-      gloss: 'kucing',
-      now: now,
+    expect(
+      entries.cardsFor(saved.id),
+      contains(const CardDirection(Face.reading, Face.gloss)),
     );
-
-    final saved = (result as EntryInserted).entry;
-    expect(entries.cardsFor(saved.id), const [
-      CardFaces(Face.kanji, Face.gloss),
-      CardFaces(Face.gloss, Face.kanji),
-    ]);
   });
+
+  test(
+    'a word without a Reading becomes only the two answerable Cards',
+    () async {
+      final result = await insertEntry(
+        kanji: 'ねこ',
+        reading: '',
+        gloss: 'kucing',
+        now: now,
+      );
+
+      final saved = (result as EntryInserted).entry;
+      expect(entries.cardsFor(saved.id), const [
+        CardDirection(Face.kanji, Face.gloss),
+        CardDirection(Face.gloss, Face.kanji),
+      ]);
+    },
+  );
 
   test('spelling, Reading, and Gloss are trimmed before saving', () async {
     final result = await insertEntry(

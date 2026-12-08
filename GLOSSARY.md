@@ -13,8 +13,16 @@ A set of Entries the user studies together.
 _Avoid_: Collection, folder, list
 
 **Card**:
-One review direction over an Entry, pairing a prompt Face with an answer Face.
+One review direction over an Entry, pairing a prompt Face with an answer Face. An Entry with a Reading has six Cards; one without a Reading has two.
 _Avoid_: Question, item, note
+
+**Card Direction**:
+The prompt Face and answer Face of a Card before it is stored and given an id.
+_Avoid_: Pair, option, Card
+
+**Entry With Cards**:
+An Entry together with the Cards stored for it, as the deck lists them.
+_Avoid_: Entry detail, row
 
 **Face**:
 One of the three things known about an Entry: its kanji spelling, its Reading, or its Gloss.

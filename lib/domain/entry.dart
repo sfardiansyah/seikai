@@ -20,6 +20,15 @@ class Entry {
   /// A word the dictionary or the user left without kana has no Reading Face.
   bool get hasReading => reading.isNotEmpty;
 
+  /// A stored Entry's copy of [entry] with its new [id].
+  Entry withId(int id) => Entry(
+    id: id,
+    kanji: kanji,
+    reading: reading,
+    gloss: gloss,
+    glossLanguage: glossLanguage,
+  );
+
   String valueFor(Face face) => switch (face) {
     Face.kanji => kanji,
     Face.reading => reading,

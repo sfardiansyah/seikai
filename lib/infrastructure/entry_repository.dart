@@ -22,7 +22,7 @@ class DriftEntryRepository implements EntryRepository {
   }
 
   @override
-  Future<Entry> add(Entry entry, List<CardFaces> cards, DateTime now) {
+  Future<Entry> add(Entry entry, List<CardDirection> directions, DateTime now) {
     return db.transaction(() async {
       final id = await db
           .into(db.entries)
@@ -36,26 +36,20 @@ class DriftEntryRepository implements EntryRepository {
             ),
           );
 
-      for (final card in cards) {
+      for (final direction in directions) {
         await db
             .into(db.cards)
             .insert(
               CardsCompanion.insert(
                 entry: id,
-                promptFace: card.prompt.name,
-                answerFace: card.answer.name,
+                promptFace: direction.prompt.name,
+                answerFace: direction.answer.name,
                 due: now,
               ),
             );
       }
 
-      return Entry(
-        id: id,
-        kanji: entry.kanji,
-        reading: entry.reading,
-        gloss: entry.gloss,
-        glossLanguage: entry.glossLanguage,
-      );
+      return entry.withId(id);
     });
   }
 

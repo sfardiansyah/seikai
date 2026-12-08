@@ -44,12 +44,7 @@ class InsertEntry {
     // shortcut: the duplicate check is read-then-write; the app has one local
     // writer, add a unique index when sync or concurrent writers arrive.
 
-    final entry = Entry(
-      id: 0,
-      kanji: spelling,
-      reading: kana,
-      gloss: meaning,
-    );
+    final entry = Entry(id: 0, kanji: spelling, reading: kana, gloss: meaning);
     final saved = await entries.add(entry, materialiseCards(entry), now);
     return EntryInserted(saved);
   }

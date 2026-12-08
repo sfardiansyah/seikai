@@ -31,9 +31,7 @@ void main() {
         overrides: [
           entryRepositoryProvider.overrideWithValue(DriftEntryRepository(db)),
           studyRepositoryProvider.overrideWithValue(DriftStudyRepository(db)),
-          reviewRepositoryProvider.overrideWithValue(
-            DriftReviewRepository(db),
-          ),
+          reviewRepositoryProvider.overrideWithValue(DriftReviewRepository(db)),
         ],
         child: MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -67,7 +65,10 @@ void main() {
   testWidgets('an empty deck invites the user to add a word', (tester) async {
     await pumpDeck(tester);
 
-    expect(find.text('Belum ada entri. Tambahkan kata untuk mulai.'), findsOneWidget);
+    expect(
+      find.text('Belum ada entri. Tambahkan kata untuk mulai.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the review action shows due Cards', (tester) async {
@@ -91,9 +92,7 @@ void main() {
         overrides: [
           entryRepositoryProvider.overrideWithValue(DriftEntryRepository(db)),
           studyRepositoryProvider.overrideWithValue(DriftStudyRepository(db)),
-          reviewRepositoryProvider.overrideWithValue(
-            DriftReviewRepository(db),
-          ),
+          reviewRepositoryProvider.overrideWithValue(DriftReviewRepository(db)),
           readingSourceProvider.overrideWithValue(const _EmptyReadingSource()),
         ],
         child: const SeikaiApp(),
@@ -126,4 +125,3 @@ class _EmptyReadingSource implements ReadingSource {
   @override
   Future<List<DictionaryWord>> homophones(String reading) async => const [];
 }
-

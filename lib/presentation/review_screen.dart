@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../application/build_session.dart';
 import '../domain/review.dart';
 import 'l10n/app_localizations.dart';
+import 'load_error.dart';
 import 'providers.dart';
 
 class ReviewScreen extends ConsumerStatefulWidget {
@@ -90,7 +91,7 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
           padding: const EdgeInsets.all(24),
           child: session.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, stackTrace) => _LoadError(onRetry: _next),
+            error: (error, stackTrace) => LoadError(onRetry: _next),
             data: (sessionCard) => sessionCard == null
                 ? _EmptySession()
                 : _CardView(
@@ -237,27 +238,6 @@ class _EmptySession extends ConsumerWidget {
             error: (error, stackTrace) => const SizedBox.shrink(),
             data: (count) => Text(l10n.reviewCount(count)),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _LoadError extends StatelessWidget {
-  const _LoadError({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(l10n.loadError, textAlign: TextAlign.center),
-          const SizedBox(height: 8),
-          FilledButton(onPressed: onRetry, child: Text(l10n.retry)),
         ],
       ),
     );

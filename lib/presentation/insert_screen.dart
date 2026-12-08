@@ -47,11 +47,12 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
     final request = ++_request;
     final query = text.trim();
     setState(() {
+      _readingEdited = false;
       if (query.isEmpty) {
         _matches = null;
         _failed = false;
       }
-      if (!_readingEdited) _reading.text = '';
+      _reading.text = '';
     });
     if (query.isEmpty) return;
     _debounce = Timer(
@@ -71,7 +72,10 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
           final exact = matches
               .where((word) => word.headword == query)
               .firstOrNull;
-          _reading.text = exact?.reading ?? '';
+          final typedReading = matches
+              .where((word) => word.reading == query)
+              .firstOrNull;
+          _reading.text = exact?.reading ?? typedReading?.reading ?? '';
         }
       });
     } catch (_) {
@@ -84,6 +88,8 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
   }
 
   void _select(DictionaryWord word) {
+    _debounce?.cancel();
+    _request++;
     setState(() {
       _kanji.text = word.headword;
       _reading.text = word.reading;
@@ -124,9 +130,8 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
   }
 
   void _show(String message) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override

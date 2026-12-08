@@ -35,11 +35,14 @@ void main() {
     );
   });
 
-  test('findByKanji finds the stored spelling and ignores anything else', () async {
-    const entry = Entry(id: 0, kanji: '猫', reading: 'ねこ', gloss: 'kucing');
-    await entries.add(entry, materialiseCards(entry), DateTime.utc(2026));
+  test(
+    'findByKanji finds the stored spelling and ignores anything else',
+    () async {
+      const entry = Entry(id: 0, kanji: '猫', reading: 'ねこ', gloss: 'kucing');
+      await entries.add(entry, materialiseCards(entry), DateTime.utc(2026));
 
-    expect((await entries.findByKanji('猫'))?.gloss, 'kucing');
-    expect(await entries.findByKanji('犬'), isNull);
-  });
+      expect((await entries.findByKanji('猫'))?.gloss, 'kucing');
+      expect(await entries.findByKanji('犬'), isNull);
+    },
+  );
 }

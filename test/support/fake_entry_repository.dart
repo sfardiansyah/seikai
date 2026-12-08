@@ -4,32 +4,29 @@ import 'package:seikai/domain/repositories.dart';
 
 class FakeEntryRepository implements EntryRepository {
   final List<Entry> entries = [];
-  final Map<int, List<CardFaces>> _cards = {};
+  final Map<int, List<CardDirection>> _cards = {};
   int _nextId = 1;
 
-  List<CardFaces> cardsFor(int entryId) => _cards[entryId] ?? const [];
+  List<CardDirection> cardsFor(int entryId) => _cards[entryId] ?? const [];
 
   @override
   Future<Entry?> findByKanji(String kanji) async =>
       entries.where((entry) => entry.kanji == kanji).firstOrNull;
 
   @override
-  Future<Entry> add(Entry entry, List<CardFaces> cards, DateTime now) async {
-    final saved = Entry(
-      id: _nextId++,
-      kanji: entry.kanji,
-      reading: entry.reading,
-      gloss: entry.gloss,
-      glossLanguage: entry.glossLanguage,
-    );
+  Future<Entry> add(
+    Entry entry,
+    List<CardDirection> directions,
+    DateTime now,
+  ) async {
+    final saved = entry.withId(_nextId++);
     entries.add(saved);
-    _cards[saved.id] = cards;
+    _cards[saved.id] = directions;
     return saved;
   }
 
   @override
   Future<List<EntryWithCards>> all() async => [
-    for (final entry in entries)
-      EntryWithCards(entry: entry, cards: const []),
+    for (final entry in entries) EntryWithCards(entry: entry, cards: const []),
   ];
 }

@@ -5,29 +5,27 @@ import 'package:seikai/domain/face.dart';
 
 void main() {
   test('an Entry with a Reading materialises six Cards in both directions', () {
-    const entry = Entry(
-      id: 1,
-      kanji: '猫',
-      reading: 'ねこ',
-      gloss: 'kucing',
-    );
+    const entry = Entry(id: 1, kanji: '猫', reading: 'ねこ', gloss: 'kucing');
 
     expect(materialiseCards(entry), const [
-      CardFaces(Face.kanji, Face.reading),
-      CardFaces(Face.kanji, Face.gloss),
-      CardFaces(Face.reading, Face.kanji),
-      CardFaces(Face.reading, Face.gloss),
-      CardFaces(Face.gloss, Face.kanji),
-      CardFaces(Face.gloss, Face.reading),
+      CardDirection(Face.kanji, Face.reading),
+      CardDirection(Face.kanji, Face.gloss),
+      CardDirection(Face.reading, Face.kanji),
+      CardDirection(Face.reading, Face.gloss),
+      CardDirection(Face.gloss, Face.kanji),
+      CardDirection(Face.gloss, Face.reading),
     ]);
   });
 
-  test('an Entry without a Reading materialises only the two Cards it can answer', () {
-    const entry = Entry(id: 1, kanji: 'ねこ', reading: '', gloss: 'kucing');
+  test(
+    'an Entry without a Reading materialises only the two Cards it can answer',
+    () {
+      const entry = Entry(id: 1, kanji: 'ねこ', reading: '', gloss: 'kucing');
 
-    expect(materialiseCards(entry), const [
-      CardFaces(Face.kanji, Face.gloss),
-      CardFaces(Face.gloss, Face.kanji),
-    ]);
-  });
+      expect(materialiseCards(entry), const [
+        CardDirection(Face.kanji, Face.gloss),
+        CardDirection(Face.gloss, Face.kanji),
+      ]);
+    },
+  );
 }

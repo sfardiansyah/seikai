@@ -17,7 +17,7 @@ abstract interface class EntryRepository {
 
   /// Persists [entry] and its Cards, due immediately, and returns the stored
   /// Entry with its id.
-  Future<Entry> add(Entry entry, List<CardFaces> cards, DateTime now);
+  Future<Entry> add(Entry entry, List<CardDirection> directions, DateTime now);
 
   Future<List<EntryWithCards>> all();
 }

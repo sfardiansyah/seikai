@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -159,6 +161,60 @@ void main() {
     expect(entries.cardsFor(entries.entries.single.id), hasLength(2));
   });
 
+  testWidgets('a new dictionary word replaces a manual Reading edit', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(_kanjiField), '猫');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(_readingField), 'ねこちゃん');
+
+    await tester.enterText(find.byKey(_kanjiField), '食べる');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, _readingField), 'たべる');
+  });
+
+  testWidgets('typing a kana Reading prefills the Reading field', (
+    tester,
+  ) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(_kanjiField), 'ねこ');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, _readingField), 'ねこ');
+  });
+
+  testWidgets('a pending lookup cannot overwrite a tapped suggestion', (
+    tester,
+  ) async {
+    final source = PendingReadingSource();
+    await tester.pumpWidget(app(source: source));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(_kanjiField), '猫');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(_kanjiField), '食べる');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.tap(find.text('猫'));
+    await tester.pump();
+
+    source.release();
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, _kanjiField), '猫');
+    expect(textOf(tester, _readingField), 'ねこ');
+  });
+
   testWidgets('a duplicate word shows a message and is not saved', (
     tester,
   ) async {
@@ -225,4 +281,38 @@ class FailingReadingSource implements ReadingSource {
   @override
   Future<List<DictionaryWord>> homophones(String reading) async =>
       throw StateError('unreadable');
+}
+
+class PendingReadingSource implements ReadingSource {
+  final _pending = Completer<void>();
+
+  static const _cat = DictionaryWord(
+    headword: '猫',
+    reading: 'ねこ',
+    partOfSpeech: ['n'],
+    jlptLevel: 5,
+    common: true,
+  );
+
+  static const _eat = DictionaryWord(
+    headword: '食べる',
+    reading: 'たべる',
+    partOfSpeech: ['v1', 'vt'],
+    jlptLevel: 5,
+    common: true,
+  );
+
+  void release() => _pending.complete();
+
+  @override
+  Future<List<DictionaryWord>> search(String text) async {
+    if (text == '食べる') {
+      await _pending.future;
+      return const [_eat];
+    }
+    return text == '猫' ? const [_cat] : const [];
+  }
+
+  @override
+  Future<List<DictionaryWord>> homophones(String reading) async => const [];
 }

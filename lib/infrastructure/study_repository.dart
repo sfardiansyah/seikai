@@ -16,12 +16,12 @@ class DriftStudyRepository implements StudyRepository {
   Future<Card?> nextDueCard(DateTime now) async {
     final row =
         await (db.select(db.cards).join([
-              innerJoin(
-                db.decoySets,
-                db.decoySets.entry.equalsExp(db.cards.entry) &
-                    db.decoySets.answerFace.equalsExp(db.cards.answerFace),
-              ),
-            ])
+                innerJoin(
+                  db.decoySets,
+                  db.decoySets.entry.equalsExp(db.cards.entry) &
+                      db.decoySets.answerFace.equalsExp(db.cards.answerFace),
+                ),
+              ])
               ..where(db.cards.due.isSmallerOrEqualValue(now))
               ..orderBy([OrderingTerm.asc(db.cards.due)])
               ..limit(1))
