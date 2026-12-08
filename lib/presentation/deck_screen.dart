@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../application/build_session.dart';
 import '../domain/review.dart';
 import 'embedding_spike_screen.dart';
+import 'insert_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'providers.dart';
 
@@ -89,6 +90,13 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
       appBar: AppBar(
         title: Text(l10n.deckTitle),
         actions: [
+          IconButton(
+            tooltip: l10n.addEntry,
+            icon: const Icon(Icons.add),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const InsertScreen()),
+            ),
+          ),
           if (kDebugMode)
             IconButton(
               tooltip: 'Ruri embedding spike',

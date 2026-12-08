@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../application/build_session.dart';
 import '../application/submit_answer.dart';
+import '../domain/dictionary.dart';
 import '../domain/grading.dart';
 import '../domain/repositories.dart';
 import '../domain/scheduler.dart';
@@ -9,6 +10,10 @@ import '../domain/scheduler.dart';
 final studyRepositoryProvider = Provider<StudyRepository>(
   (ref) =>
       throw UnimplementedError('studyRepositoryProvider must be overridden'),
+);
+
+final readingSourceProvider = Provider<ReadingSource>(
+  (ref) => throw UnimplementedError('readingSourceProvider must be overridden'),
 );
 
 final reviewRepositoryProvider = Provider<ReviewRepository>(

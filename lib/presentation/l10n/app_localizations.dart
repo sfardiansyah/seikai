@@ -154,6 +154,102 @@ abstract class AppLocalizations {
   /// In id, this message translates to:
   /// **'Coba lagi'**
   String get retry;
+
+  /// No description provided for @addEntry.
+  ///
+  /// In id, this message translates to:
+  /// **'Tambah entri'**
+  String get addEntry;
+
+  /// No description provided for @japaneseSpelling.
+  ///
+  /// In id, this message translates to:
+  /// **'Tulisan Jepang'**
+  String get japaneseSpelling;
+
+  /// No description provided for @dictionaryNoMatch.
+  ///
+  /// In id, this message translates to:
+  /// **'Tidak ada di kamus.'**
+  String get dictionaryNoMatch;
+
+  /// No description provided for @lookupError.
+  ///
+  /// In id, this message translates to:
+  /// **'Kamus gagal dimuat.'**
+  String get lookupError;
+
+  /// No description provided for @jlptLevel.
+  ///
+  /// In id, this message translates to:
+  /// **'JLPT N{level}'**
+  String jlptLevel(int level);
+
+  /// No description provided for @posNoun.
+  ///
+  /// In id, this message translates to:
+  /// **'kata benda'**
+  String get posNoun;
+
+  /// No description provided for @posVerb.
+  ///
+  /// In id, this message translates to:
+  /// **'kata kerja'**
+  String get posVerb;
+
+  /// No description provided for @posAdjective.
+  ///
+  /// In id, this message translates to:
+  /// **'kata sifat'**
+  String get posAdjective;
+
+  /// No description provided for @posAdverb.
+  ///
+  /// In id, this message translates to:
+  /// **'kata keterangan'**
+  String get posAdverb;
+
+  /// No description provided for @posExpression.
+  ///
+  /// In id, this message translates to:
+  /// **'ungkapan'**
+  String get posExpression;
+
+  /// No description provided for @posConjunction.
+  ///
+  /// In id, this message translates to:
+  /// **'konjungsi'**
+  String get posConjunction;
+
+  /// No description provided for @posParticle.
+  ///
+  /// In id, this message translates to:
+  /// **'partikel'**
+  String get posParticle;
+
+  /// No description provided for @posCounter.
+  ///
+  /// In id, this message translates to:
+  /// **'kata bantu bilangan'**
+  String get posCounter;
+
+  /// No description provided for @posPrefix.
+  ///
+  /// In id, this message translates to:
+  /// **'awalan'**
+  String get posPrefix;
+
+  /// No description provided for @posSuffix.
+  ///
+  /// In id, this message translates to:
+  /// **'akhiran'**
+  String get posSuffix;
+
+  /// No description provided for @posOther.
+  ///
+  /// In id, this message translates to:
+  /// **'lainnya'**
+  String get posOther;
 }
 
 class _AppLocalizationsDelegate

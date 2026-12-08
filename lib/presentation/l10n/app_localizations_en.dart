@@ -42,4 +42,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Try again';
+
+  @override
+  String get addEntry => 'Add entry';
+
+  @override
+  String get japaneseSpelling => 'Japanese spelling';
+
+  @override
+  String get dictionaryNoMatch => 'Not in the dictionary.';
+
+  @override
+  String get lookupError => 'Could not load the dictionary.';
+
+  @override
+  String jlptLevel(int level) {
+    return 'JLPT N$level';
+  }
+
+  @override
+  String get posNoun => 'noun';
+
+  @override
+  String get posVerb => 'verb';
+
+  @override
+  String get posAdjective => 'adjective';
+
+  @override
+  String get posAdverb => 'adverb';
+
+  @override
+  String get posExpression => 'expression';
+
+  @override
+  String get posConjunction => 'conjunction';
+
+  @override
+  String get posParticle => 'particle';
+
+  @override
+  String get posCounter => 'counter';
+
+  @override
+  String get posPrefix => 'prefix';
+
+  @override
+  String get posSuffix => 'suffix';
+
+  @override
+  String get posOther => 'other';
 }

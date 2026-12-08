@@ -23,5 +23,28 @@
     }
   },
   "loadError": "Kartu gagal dimuat.",
-  "retry": "Coba lagi"
+  "retry": "Coba lagi",
+  "addEntry": "Tambah entri",
+  "japaneseSpelling": "Tulisan Jepang",
+  "dictionaryNoMatch": "Tidak ada di kamus.",
+  "lookupError": "Kamus gagal dimuat.",
+  "jlptLevel": "JLPT N{level}",
+  "@jlptLevel": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "posNoun": "kata benda",
+  "posVerb": "kata kerja",
+  "posAdjective": "kata sifat",
+  "posAdverb": "kata keterangan",
+  "posExpression": "ungkapan",
+  "posConjunction": "konjungsi",
+  "posParticle": "partikel",
+  "posCounter": "kata bantu bilangan",
+  "posPrefix": "awalan",
+  "posSuffix": "akhiran",
+  "posOther": "lainnya"
 }

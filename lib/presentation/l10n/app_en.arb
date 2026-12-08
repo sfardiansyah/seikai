@@ -9,5 +9,21 @@
   "noCardsDue": "No cards are due.",
   "reviewCount": "Reviews saved: {count}",
   "loadError": "Could not load the card.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "addEntry": "Add entry",
+  "japaneseSpelling": "Japanese spelling",
+  "dictionaryNoMatch": "Not in the dictionary.",
+  "lookupError": "Could not load the dictionary.",
+  "jlptLevel": "JLPT N{level}",
+  "posNoun": "noun",
+  "posVerb": "verb",
+  "posAdjective": "adjective",
+  "posAdverb": "adverb",
+  "posExpression": "expression",
+  "posConjunction": "conjunction",
+  "posParticle": "particle",
+  "posCounter": "counter",
+  "posPrefix": "prefix",
+  "posSuffix": "suffix",
+  "posOther": "other"
 }

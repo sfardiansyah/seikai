@@ -68,6 +68,18 @@ _Avoid_: Study session, run, batch
 The fixed set of dictionary words from which Decoys are drawn.
 _Avoid_: Pool, corpus
 
+**Dictionary Word**:
+A candidate word in the Dictionary Pack: its spelling, Reading, part of speech, and JLPT Level.
+_Avoid_: JMdict entry, lookup result
+
+**Dictionary Pack**:
+The offline SQLite reduction of JMdict shipped with the app. The core pack covers N5–N4; the full pack downloads later.
+_Avoid_: Database, dictionary DB
+
+**JLPT Level**:
+The N5–N1 band a Dictionary Word is assigned to.
+_Avoid_: Difficulty
+
 **Gloss Language**:
 The language Glosses and gloss Decoys are written in. A Card's options always share one Gloss Language.
 _Avoid_: Locale (that is the UI language), translation

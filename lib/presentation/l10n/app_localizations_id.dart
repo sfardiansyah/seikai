@@ -42,4 +42,54 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get retry => 'Coba lagi';
+
+  @override
+  String get addEntry => 'Tambah entri';
+
+  @override
+  String get japaneseSpelling => 'Tulisan Jepang';
+
+  @override
+  String get dictionaryNoMatch => 'Tidak ada di kamus.';
+
+  @override
+  String get lookupError => 'Kamus gagal dimuat.';
+
+  @override
+  String jlptLevel(int level) {
+    return 'JLPT N$level';
+  }
+
+  @override
+  String get posNoun => 'kata benda';
+
+  @override
+  String get posVerb => 'kata kerja';
+
+  @override
+  String get posAdjective => 'kata sifat';
+
+  @override
+  String get posAdverb => 'kata keterangan';
+
+  @override
+  String get posExpression => 'ungkapan';
+
+  @override
+  String get posConjunction => 'konjungsi';
+
+  @override
+  String get posParticle => 'partikel';
+
+  @override
+  String get posCounter => 'kata bantu bilangan';
+
+  @override
+  String get posPrefix => 'awalan';
+
+  @override
+  String get posSuffix => 'akhiran';
+
+  @override
+  String get posOther => 'lainnya';
 }
