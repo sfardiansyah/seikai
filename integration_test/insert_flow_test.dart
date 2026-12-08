@@ -20,7 +20,7 @@ void main() {
 
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
-    final dictionary = await BundledReadingSource.open();
+    final dictionary = await BundledDictionarySource.open();
     addTearDown(dictionary.close);
 
     await tester.pumpWidget(
@@ -30,6 +30,7 @@ void main() {
           studyRepositoryProvider.overrideWithValue(DriftStudyRepository(db)),
           reviewRepositoryProvider.overrideWithValue(DriftReviewRepository(db)),
           readingSourceProvider.overrideWithValue(dictionary),
+          glossSourceProvider.overrideWithValue(dictionary),
         ],
         child: const SeikaiApp(),
       ),
@@ -49,6 +50,10 @@ void main() {
       find.byKey(const Key('entry.reading')),
     );
     expect(reading.controller!.text, 'ねこ');
+    final gloss = tester.widget<TextField>(
+      find.byKey(const Key('entry.gloss')),
+    );
+    expect(gloss.controller!.text, 'kucing');
 
     await tester.enterText(find.byKey(const Key('entry.gloss')), 'kucing');
     await tester.pump();

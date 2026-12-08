@@ -12,17 +12,23 @@ class DictionaryBuilder {
   const DictionaryBuilder();
 
   /// Builds [output] from [jmdictJson] and [jlptJson], keeping only the given
-  /// [levels] (5 = N5 … 1 = N1, defaulting to N5–N4). Returns the number of
+  /// [levels] (5 = N5 … 1 = N1, defaulting to N5–N4). [glosses] is the
+  /// translated gloss pack; reviewed entries are stored with their flag and
+  /// unreviewed entries are stored but never served. Returns the number of
   /// words written.
   Future<int> build({
     required File jmdictJson,
     required File jlptJson,
     required File output,
     Set<int>? levels,
+    File? glosses,
   }) async {
     final keepLevels = levels ?? const {5, 4};
     final jmdict = jsonDecode(await jmdictJson.readAsString()) as Map;
     final jlpt = _readJlpt(jsonDecode(await jlptJson.readAsString()) as Map);
+    final translations = glosses == null
+        ? const <String, _Translation>{}
+        : _readTranslations(jsonDecode(await glosses.readAsString()) as Map);
     final words = (jmdict['words'] as List).cast<Map>();
     final rows = <String, _WordRow>{};
 
@@ -58,6 +64,7 @@ class DictionaryBuilder {
       final partOfSpeech = _partOfSpeech(word);
       final common = _isCommon(word);
       final wordId = word['id'] as String;
+      final numericId = int.parse(wordId);
 
       // A word with no kanji form is looked up by its kana spelling.
       final headwords = kanji.isEmpty ? kana : kanji;
@@ -74,15 +81,15 @@ class DictionaryBuilder {
           if (level == null || !keepLevels.contains(level)) continue;
 
           final key = '$headword\u0000$reading';
-          final row = rows.putIfAbsent(
-            key,
-            () => _WordRow(headword, reading),
-          );
+          final row = rows.putIfAbsent(key, () => _WordRow(headword, reading));
           row.partOfSpeech.addAll(partOfSpeech);
           row.common = row.common || common;
           row.level = row.level == null
               ? level
               : (level > row.level! ? level : row.level);
+          row.jmdictId = row.jmdictId == null || numericId < row.jmdictId!
+              ? numericId
+              : row.jmdictId;
         }
       }
     }
@@ -108,6 +115,13 @@ class DictionaryBuilder {
           ? level
           : (level > row.level! ? level : row.level);
       row.common = true;
+      final ids = kanaWordIds[kana] ?? const <String>{};
+      if (ids.isNotEmpty) {
+        final id = ids.map(int.parse).reduce((a, b) => a < b ? a : b);
+        row.jmdictId = row.jmdictId == null || id < row.jmdictId!
+            ? id
+            : row.jmdictId;
+      }
     }
 
     await output.parent.create(recursive: true);
@@ -121,16 +135,30 @@ class DictionaryBuilder {
           reading TEXT NOT NULL,
           part_of_speech TEXT NOT NULL,
           jlpt_level INTEGER,
-          common INTEGER NOT NULL
+          common INTEGER NOT NULL,
+          jmdict_id INTEGER
         )
       ''');
       db.execute('CREATE INDEX words_headword ON words (headword)');
       db.execute('CREATE INDEX words_reading ON words (reading)');
 
+      // Every pack has this table even before any Gloss is reviewed, so the
+      // app's GlossSource query never depends on the build inputs.
+      db.execute('''
+        CREATE TABLE glosses (
+          headword TEXT NOT NULL,
+          reading TEXT NOT NULL,
+          gloss TEXT NOT NULL,
+          source TEXT NOT NULL,
+          reviewed INTEGER NOT NULL,
+          PRIMARY KEY (headword, reading)
+        )
+      ''');
+
       final insert = db.prepare(
         'INSERT INTO words '
-        '(headword, reading, part_of_speech, jlpt_level, common) '
-        'VALUES (?, ?, ?, ?, ?)',
+        '(headword, reading, part_of_speech, jlpt_level, common, jmdict_id) '
+        'VALUES (?, ?, ?, ?, ?, ?)',
       );
       db.execute('BEGIN');
       for (final row in rows.values) {
@@ -141,10 +169,28 @@ class DictionaryBuilder {
           ([...row.partOfSpeech]..sort()).join(','),
           row.level,
           row.common ? 1 : 0,
+          row.jmdictId,
         ]);
       }
-      db.execute('COMMIT');
       insert.close();
+
+      final insertGloss = db.prepare(
+        'INSERT INTO glosses (headword, reading, gloss, source, reviewed) '
+        'VALUES (?, ?, ?, ?, ?)',
+      );
+      for (final row in rows.values) {
+        final translation = translations[_key(row.headword, row.reading)];
+        if (translation == null) continue;
+        insertGloss.execute([
+          row.headword,
+          row.reading,
+          translation.gloss,
+          translation.source,
+          translation.reviewed ? 1 : 0,
+        ]);
+      }
+      insertGloss.close();
+      db.execute('COMMIT');
       db.execute('VACUUM');
     } finally {
       db.close();
@@ -163,13 +209,39 @@ class DictionaryBuilder {
       ...((sense as Map)['partOfSpeech'] as List? ?? const []).cast<String>(),
   };
 
-  bool _containsKanji(String text) =>
-      RegExp(r'[\u3400-\u9fff]').hasMatch(text);
+  bool _containsKanji(String text) => RegExp(r'[\u3400-\u9fff]').hasMatch(text);
 
   List<String> _forms(Map word, String key) => [
     for (final form in (word[key] as List? ?? const []))
       (form as Map)['text'] as String,
   ];
+
+  String _key(String headword, String reading) => '$headword\u0000$reading';
+
+  Map<String, _Translation> _readTranslations(Map json) {
+    final entries = (json['entries'] as List? ?? const []).cast<Map>();
+    final translations = <String, _Translation>{};
+    for (final entry in entries) {
+      final headword = (entry['headword'] as String? ?? '').trim();
+      final reading = (entry['reading'] as String? ?? '').trim();
+      final gloss = (entry['gloss'] as String? ?? '').trim();
+      final source = (entry['source'] as String? ?? '').trim();
+      if (headword.isEmpty || reading.isEmpty || gloss.isEmpty) {
+        throw FormatException(
+          'Gloss entry is missing headword, reading or gloss: $entry',
+        );
+      }
+      if (source.isEmpty) {
+        throw FormatException('Gloss entry is missing its source: $entry');
+      }
+      translations[_key(headword, reading)] = _Translation(
+        gloss: gloss,
+        source: source,
+        reviewed: entry['reviewed'] == true,
+      );
+    }
+    return translations;
+  }
 
   Map<String, List<_JlptWord>> _readJlpt(Map json) => {
     for (final entry in json.entries)
@@ -218,4 +290,17 @@ class _WordRow {
   final Set<String> partOfSpeech = {};
   int? level;
   bool common = false;
+  int? jmdictId;
+}
+
+class _Translation {
+  const _Translation({
+    required this.gloss,
+    required this.source,
+    required this.reviewed,
+  });
+
+  final String gloss;
+  final String source;
+  final bool reviewed;
 }

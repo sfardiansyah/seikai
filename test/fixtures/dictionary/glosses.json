@@ -1,0 +1,26 @@
+{
+  "source": "test",
+  "entries": [
+    {
+      "headword": "猫",
+      "reading": "ねこ",
+      "gloss": "kucing",
+      "source": "jmdict:1",
+      "reviewed": true
+    },
+    {
+      "headword": "学校",
+      "reading": "がっこう",
+      "gloss": "sekolah",
+      "source": "jmdict:2",
+      "reviewed": false
+    },
+    {
+      "headword": "犬",
+      "reading": "いぬ",
+      "gloss": "anjing",
+      "source": "jmdict:99",
+      "reviewed": true
+    }
+  ]
+}

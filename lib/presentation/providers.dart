@@ -22,6 +22,10 @@ final readingSourceProvider = Provider<ReadingSource>(
   (ref) => throw UnimplementedError('readingSourceProvider must be overridden'),
 );
 
+final glossSourceProvider = Provider<GlossSource>(
+  (ref) => throw UnimplementedError('glossSourceProvider must be overridden'),
+);
+
 final reviewRepositoryProvider = Provider<ReviewRepository>(
   (ref) =>
       throw UnimplementedError('reviewRepositoryProvider must be overridden'),

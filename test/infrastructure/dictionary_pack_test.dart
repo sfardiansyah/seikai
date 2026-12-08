@@ -15,6 +15,7 @@ void main() {
     final count = await const DictionaryBuilder().build(
       jmdictJson: File('test/fixtures/dictionary/jmdict.json'),
       jlptJson: File('test/fixtures/dictionary/jlpt.json'),
+      glosses: File('test/fixtures/dictionary/glosses.json'),
       output: pack,
     );
     expect(count, 5);
@@ -23,14 +24,14 @@ void main() {
   tearDown(() => directory.delete(recursive: true));
 
   test('build keeps only the requested JLPT levels', () async {
-    final source = SqliteReadingSource.open(pack);
+    final source = SqliteDictionarySource.open(pack);
     addTearDown(source.close);
 
     expect(await source.search('挨拶'), isEmpty);
   });
 
   test('search suggests the Reading and part of speech', () async {
-    final source = SqliteReadingSource.open(pack);
+    final source = SqliteDictionarySource.open(pack);
     addTearDown(source.close);
 
     final words = await source.search('猫');
@@ -43,7 +44,7 @@ void main() {
   });
 
   test('homophones returns the words sharing a reading', () async {
-    final source = SqliteReadingSource.open(pack);
+    final source = SqliteDictionarySource.open(pack);
     addTearDown(source.close);
 
     final words = await source.homophones('こうこう');
@@ -53,7 +54,7 @@ void main() {
   });
 
   test('kana-keyed JLPT words are searchable as typed', () async {
-    final source = SqliteReadingSource.open(pack);
+    final source = SqliteDictionarySource.open(pack);
     addTearDown(source.close);
 
     final words = await source.search('ねこ');
@@ -62,7 +63,7 @@ void main() {
   });
 
   test('a word outside the pack returns an empty result', () async {
-    final source = SqliteReadingSource.open(pack);
+    final source = SqliteDictionarySource.open(pack);
     addTearDown(source.close);
 
     expect(await source.search('犬'), isEmpty);
@@ -70,13 +71,37 @@ void main() {
     expect(await source.homophones('いぬ'), isEmpty);
   });
 
+  test('a reviewed Gloss is served with the word', () async {
+    final source = SqliteDictionarySource.open(pack);
+    addTearDown(source.close);
+
+    expect(await source.gloss('猫', 'ねこ'), 'kucing');
+  });
+
+  test('an unreviewed translation is never served', () async {
+    final source = SqliteDictionarySource.open(pack);
+    addTearDown(source.close);
+
+    expect(await source.gloss('学校', 'がっこう'), isNull);
+  });
+
+  test('a word outside the pack has no Gloss', () async {
+    final source = SqliteDictionarySource.open(pack);
+    addTearDown(source.close);
+
+    expect(await source.gloss('犬', 'いぬ'), isNull);
+    expect(await source.gloss('猫', 'いぬ'), isNull);
+    expect(await source.gloss('', ''), isNull);
+  });
+
   test('the bundled core pack is searchable', () async {
-    final source = SqliteReadingSource.open(
+    final source = SqliteDictionarySource.open(
       File('assets/dictionary/core.sqlite'),
     );
     addTearDown(source.close);
 
     expect((await source.search('猫')).single.reading, 'ねこ');
+    expect(await source.gloss('猫', 'ねこ'), 'kucing');
     expect(
       (await source.homophones('あつい')).map((word) => word.headword),
       containsAll(['暑い', '熱い', '厚い']),

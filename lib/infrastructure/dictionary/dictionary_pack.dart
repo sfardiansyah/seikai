@@ -7,11 +7,11 @@ import 'package:sqlite3/sqlite3.dart';
 import '../../domain/dictionary.dart';
 
 /// Reads the dictionary pack, a read-only SQLite file.
-class SqliteReadingSource implements ReadingSource {
-  SqliteReadingSource(this._db);
+class SqliteDictionarySource implements ReadingSource, GlossSource {
+  SqliteDictionarySource(this._db);
 
-  factory SqliteReadingSource.open(File file) =>
-      SqliteReadingSource(sqlite3.open(file.path, mode: OpenMode.readOnly));
+  factory SqliteDictionarySource.open(File file) =>
+      SqliteDictionarySource(sqlite3.open(file.path, mode: OpenMode.readOnly));
 
   final Database _db;
 
@@ -31,6 +31,19 @@ class SqliteReadingSource implements ReadingSource {
     'ORDER BY common DESC, jlpt_level DESC, headword',
     [reading],
   );
+
+  @override
+  Future<String?> gloss(String headword, String reading) async {
+    final spelling = headword.trim();
+    final kana = reading.trim();
+    if (spelling.isEmpty || kana.isEmpty) return null;
+    final rows = _db.select(
+      'SELECT gloss FROM glosses '
+      'WHERE headword = ? AND reading = ? AND reviewed = 1',
+      [spelling, kana],
+    );
+    return rows.isEmpty ? null : rows.first['gloss'] as String;
+  }
 
   List<DictionaryWord> _query(String sql, List<Object?> parameters) {
     final query = (parameters.first as String).trim();
@@ -55,14 +68,18 @@ class SqliteReadingSource implements ReadingSource {
 }
 
 /// Opens the core pack bundled as an asset.
-class BundledReadingSource {
+class BundledDictionarySource {
   static const assetPath = 'assets/dictionary/core.sqlite';
 
-  static Future<SqliteReadingSource> open() async {
+  // Bump when the bundled pack's schema or data must replace a cached copy;
+  // first-launch downloads (#10) replace this versioning with checksums.
+  static const _cacheVersion = 2;
+
+  static Future<SqliteDictionarySource> open() async {
     final directory = Directory(
       '${(await getApplicationSupportDirectory()).path}/dictionary',
     );
-    final file = File('${directory.path}/core.sqlite');
+    final file = File('${directory.path}/core.$_cacheVersion.sqlite');
     if (!await file.exists()) {
       final data = await rootBundle.load(assetPath);
       await directory.create(recursive: true);
@@ -74,6 +91,6 @@ class BundledReadingSource {
       // shortcut: the cached copy is never refreshed; first-launch downloads
       // (#10) own asset versioning and checksums.
     }
-    return SqliteReadingSource.open(file);
+    return SqliteDictionarySource.open(file);
   }
 }

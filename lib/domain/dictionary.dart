@@ -33,3 +33,11 @@ abstract interface class ReadingSource {
   /// Words read as [reading], the homophone candidates for Reading Decoys.
   Future<List<DictionaryWord>> homophones(String reading);
 }
+
+/// Reviewed Indonesian Glosses from the bundled gloss pack.
+abstract interface class GlossSource {
+  /// The reviewed Indonesian Gloss for [headword] read as [reading], or null
+  /// when the pack has no reviewed Gloss for that word. Unreviewed
+  /// translations are never returned.
+  Future<String?> gloss(String headword, String reading);
+}

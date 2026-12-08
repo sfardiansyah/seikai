@@ -31,6 +31,7 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
   List<DictionaryWord>? _matches;
   bool _failed = false;
   bool _readingEdited = false;
+  bool _glossEdited = false;
   bool _saving = false;
 
   @override
@@ -48,11 +49,13 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
     final query = text.trim();
     setState(() {
       _readingEdited = false;
+      _glossEdited = false;
       if (query.isEmpty) {
         _matches = null;
         _failed = false;
       }
       _reading.text = '';
+      _gloss.text = '';
     });
     if (query.isEmpty) return;
     _debounce = Timer(
@@ -65,19 +68,21 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
     try {
       final matches = await ref.read(readingSourceProvider).search(query);
       if (!mounted || request != _request) return;
+      final exact = matches.where((word) => word.headword == query).firstOrNull;
+      final typedReading = matches
+          .where((word) => word.reading == query)
+          .firstOrNull;
+      final word = exact ?? typedReading;
       setState(() {
         _matches = matches;
         _failed = false;
         if (!_readingEdited) {
-          final exact = matches
-              .where((word) => word.headword == query)
-              .firstOrNull;
-          final typedReading = matches
-              .where((word) => word.reading == query)
-              .firstOrNull;
-          _reading.text = exact?.reading ?? typedReading?.reading ?? '';
+          _reading.text = word?.reading ?? '';
         }
       });
+      if (word != null && !_glossEdited) {
+        await _prefillGloss(word);
+      }
     } catch (_) {
       if (!mounted || request != _request) return;
       setState(() {
@@ -93,10 +98,29 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
     setState(() {
       _kanji.text = word.headword;
       _reading.text = word.reading;
+      _gloss.text = '';
       _readingEdited = false;
+      _glossEdited = false;
       _matches = null;
       _failed = false;
     });
+    _prefillGloss(word);
+  }
+
+  /// Fills the Gloss from the reviewed pack unless the user has edited it or
+  /// a newer lookup has replaced this one.
+  Future<void> _prefillGloss(DictionaryWord word) async {
+    final request = _request;
+    String? gloss;
+    try {
+      gloss = await ref
+          .read(glossSourceProvider)
+          .gloss(word.headword, word.reading);
+    } catch (_) {
+      gloss = null;
+    }
+    if (!mounted || request != _request || _glossEdited) return;
+    setState(() => _gloss.text = gloss ?? '');
   }
 
   Future<void> _save() async {
@@ -184,7 +208,7 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
             TextField(
               key: _glossField,
               controller: _gloss,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => setState(() => _glossEdited = true),
               decoration: InputDecoration(
                 labelText: l10n.gloss,
                 border: const OutlineInputBorder(),
