@@ -1,0 +1,208 @@
+import 'package:drift/drift.dart';
+
+part 'database.g.dart';
+
+@DataClassName('DeckRow')
+class Decks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get meaningLang => text()();
+  TextColumn get enabledDirections =>
+      text().withDefault(const Constant('[]'))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+@DataClassName('EntryRow')
+class Entries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  // shortcut: deck_id is nullable until #13 adds deck selection; tighten then.
+  IntColumn get deckId => integer().nullable().references(Decks, #id)();
+  TextColumn get writing => text().withDefault(const Constant('kanji'))();
+  TextColumn get kanji => text()();
+  BoolColumn get kanjiEnabled => boolean().withDefault(const Constant(false))();
+  TextColumn get reading => text()();
+  TextColumn get gloss => text()();
+  TextColumn get pos => text().nullable()();
+  TextColumn get exampleJa => text().nullable()();
+  TextColumn get exampleTr => text().nullable()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+@DataClassName('CardRow')
+@TableIndex(name: 'cards_due', columns: {#due})
+class Cards extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get entryId => integer().references(Entries, #id)();
+  TextColumn get promptFace => text()();
+  TextColumn get answerFace => text()();
+  DateTimeColumn get due => dateTime()();
+  RealColumn get stability => real().nullable()();
+  RealColumn get difficulty => real().nullable()();
+  IntColumn get reps => integer().withDefault(const Constant(0))();
+  IntColumn get lapses => integer().withDefault(const Constant(0))();
+  TextColumn get state => text().withDefault(const Constant('new'))();
+  DateTimeColumn get buriedUntil => dateTime().nullable()();
+  BoolColumn get unlocked => boolean().withDefault(const Constant(true))();
+  BoolColumn get suspended => boolean().withDefault(const Constant(false))();
+}
+
+@DataClassName('DecoyPoolRow')
+@TableIndex(
+  name: 'decoy_pools_entry_field_lang',
+  columns: {#entryId, #field, #lang},
+  unique: true,
+)
+class DecoyPools extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get entryId => integer().references(Entries, #id)();
+  TextColumn get field => text()();
+  TextColumn get lang => text().withDefault(const Constant(''))();
+  TextColumn get items => text()();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+  TextColumn get source => text().withDefault(const Constant(''))();
+  TextColumn get promptVersion => text().withDefault(const Constant(''))();
+  DateTimeColumn get updatedAt => dateTime()();
+}
+
+@DataClassName('DecoyReportRow')
+class DecoyReports extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get poolId => integer().references(DecoyPools, #id)();
+  TextColumn get item => text()();
+  DateTimeColumn get reportedAt => dateTime()();
+}
+
+@DataClassName('GenerationJobRow')
+class GenerationJobs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get entryId => integer().references(Entries, #id)();
+  TextColumn get fields => text()();
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+  DateTimeColumn get nextRetryAt => dateTime().nullable()();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+}
+
+@DataClassName('DecoyCacheRow')
+class DecoyCache extends Table {
+  TextColumn get word => text()();
+  TextColumn get reading => text()();
+  TextColumn get lang => text()();
+  TextColumn get payload => text()();
+
+  @override
+  Set<Column> get primaryKey => {word, reading, lang};
+}
+
+@DataClassName('ReviewSessionRow')
+class ReviewSessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get roundSize => integer()();
+  DateTimeColumn get startedAt => dateTime()();
+  DateTimeColumn get endedAt => dateTime().nullable()();
+}
+
+@DataClassName('ReviewLogRow')
+class ReviewLogs extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get cardId => integer().references(Cards, #id)();
+  IntColumn get sessionId =>
+      integer().nullable().references(ReviewSessions, #id)();
+  IntColumn get roundNo => integer().withDefault(const Constant(0))();
+  TextColumn get rating => text()();
+  BoolColumn get correct => boolean()();
+  TextColumn get chosenOption => text()();
+  IntColumn get responseMs => integer()();
+  BoolColumn get guessed => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get reviewedAt => dateTime()();
+}
+
+@DataClassName('LlmProviderRow')
+class LlmProviders extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get type => text()();
+  TextColumn get label => text()();
+  TextColumn get baseUrl => text().nullable()();
+  TextColumn get defaultModel => text().nullable()();
+  IntColumn get priority => integer().withDefault(const Constant(0))();
+  BoolColumn get enabled => boolean().withDefault(const Constant(true))();
+}
+
+@DataClassName('LlmUsageRow')
+class LlmUsage extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get providerId => integer().references(LlmProviders, #id)();
+  TextColumn get task => text()();
+  IntColumn get inputTokens => integer().withDefault(const Constant(0))();
+  IntColumn get cachedTokens => integer().withDefault(const Constant(0))();
+  IntColumn get outputTokens => integer().withDefault(const Constant(0))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
+@DataClassName('DictionaryMetaRow')
+class DictionaryMeta extends Table {
+  TextColumn get version => text()();
+  TextColumn get checksum => text()();
+  DateTimeColumn get downloadedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {version};
+}
+
+@DataClassName('SettingRow')
+class Settings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+@DriftDatabase(
+  tables: [
+    Decks,
+    Entries,
+    Cards,
+    DecoyPools,
+    DecoyReports,
+    GenerationJobs,
+    DecoyCache,
+    ReviewSessions,
+    ReviewLogs,
+    LlmProviders,
+    LlmUsage,
+    DictionaryMeta,
+    Settings,
+  ],
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.e);
+
+  @override
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // The pre-release schema is replaced wholesale; no data migration.
+        for (final table in _preReleaseTables) {
+          await customStatement('DROP TABLE IF EXISTS $table');
+        }
+        await m.createAll();
+      }
+    },
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+}
+
+const _preReleaseTables = [
+  'reviews',
+  'decoys',
+  'decoy_sets',
+  'cards',
+  'entries',
+];

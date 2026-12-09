@@ -2,16 +2,16 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'domain/dictionary.dart';
-import 'infrastructure/database.dart';
-import 'infrastructure/dictionary/dictionary_pack.dart';
-import 'infrastructure/entry_repository.dart';
-import 'infrastructure/review_repository.dart';
-import 'infrastructure/study_repository.dart';
-import 'presentation/app.dart';
-import 'presentation/l10n/app_localizations.dart';
-import 'presentation/load_error.dart';
-import 'presentation/providers.dart';
+import 'core/database/database.dart';
+import 'core/di/providers.dart';
+import 'core/l10n/app_localizations.dart';
+import 'core/router/app.dart';
+import 'core/widgets/load_error.dart';
+import 'features/dictionary/data/dictionary_pack.dart';
+import 'features/dictionary/domain/dictionary.dart';
+import 'features/note/data/entry_repository.dart';
+import 'features/review/data/review_repository.dart';
+import 'features/review/data/study_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

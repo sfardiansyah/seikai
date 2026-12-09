@@ -1,6 +1,6 @@
-import 'package:seikai/domain/card.dart';
-import 'package:seikai/domain/entry.dart';
-import 'package:seikai/domain/repositories.dart';
+import 'package:seikai/features/note/domain/card.dart';
+import 'package:seikai/features/note/domain/entry.dart';
+import 'package:seikai/features/note/domain/repositories.dart';
 
 class FakeEntryRepository implements EntryRepository {
   final List<Entry> entries = [];

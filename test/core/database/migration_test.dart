@@ -1,0 +1,152 @@
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:seikai/core/database/database.dart';
+import 'package:sqlite3/sqlite3.dart';
+
+const _targetColumns = {
+  'decks': {'id', 'name', 'meaning_lang', 'enabled_directions', 'created_at'},
+  'entries': {
+    'id',
+    'deck_id',
+    'writing',
+    'kanji',
+    'kanji_enabled',
+    'reading',
+    'gloss',
+    'pos',
+    'example_ja',
+    'example_tr',
+    'created_at',
+  },
+  'cards': {
+    'id',
+    'entry_id',
+    'prompt_face',
+    'answer_face',
+    'due',
+    'stability',
+    'difficulty',
+    'reps',
+    'lapses',
+    'state',
+    'buried_until',
+    'unlocked',
+    'suspended',
+  },
+  'decoy_pools': {
+    'id',
+    'entry_id',
+    'field',
+    'lang',
+    'items',
+    'status',
+    'source',
+    'prompt_version',
+    'updated_at',
+  },
+  'decoy_reports': {'id', 'pool_id', 'item', 'reported_at'},
+  'generation_jobs': {
+    'id',
+    'entry_id',
+    'fields',
+    'attempts',
+    'next_retry_at',
+    'status',
+  },
+  'decoy_cache': {'word', 'reading', 'lang', 'payload'},
+  'review_sessions': {'id', 'round_size', 'started_at', 'ended_at'},
+  'review_logs': {
+    'id',
+    'card_id',
+    'session_id',
+    'round_no',
+    'rating',
+    'correct',
+    'chosen_option',
+    'response_ms',
+    'guessed',
+    'reviewed_at',
+  },
+  'llm_providers': {
+    'id',
+    'type',
+    'label',
+    'base_url',
+    'default_model',
+    'priority',
+    'enabled',
+  },
+  'llm_usage': {
+    'id',
+    'provider_id',
+    'task',
+    'input_tokens',
+    'cached_tokens',
+    'output_tokens',
+    'created_at',
+  },
+  'dictionary_meta': {'version', 'checksum', 'downloaded_at'},
+  'settings': {'key', 'value'},
+};
+
+Future<Set<String>> _columns(AppDatabase db, String table) async {
+  final rows = await db.customSelect('PRAGMA table_info($table)').get();
+  return {for (final row in rows) row.read<String>('name')};
+}
+
+void main() {
+  test('creates the baseline schema from scratch', () async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+
+    final rows = await db
+        .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
+        .get();
+    final tables = {for (final row in rows) row.read<String>('name')};
+    expect(tables, containsAll(_targetColumns.keys));
+
+    for (final table in _targetColumns.entries) {
+      expect(await _columns(db, table.key), table.value, reason: table.key);
+    }
+
+    expect(await db.select(db.decks).get(), isEmpty);
+    expect(await db.select(db.cards).get(), isEmpty);
+  });
+
+  test('replaces the pre-release schema without carrying rows', () async {
+    final directory = await Directory.systemTemp.createTemp('seikai_migration');
+    addTearDown(() => directory.delete(recursive: true));
+
+    final legacy = sqlite3.open('${directory.path}/seikai.sqlite');
+    legacy
+      ..execute('CREATE TABLE entries (id INTEGER PRIMARY KEY, kanji TEXT)')
+      ..execute('CREATE TABLE cards (id INTEGER PRIMARY KEY, entry INTEGER)')
+      ..execute(
+        'CREATE TABLE decoy_sets (id INTEGER PRIMARY KEY, entry INTEGER)',
+      )
+      ..execute(
+        'CREATE TABLE decoys (id INTEGER PRIMARY KEY, decoy_set INTEGER)',
+      )
+      ..execute('CREATE TABLE reviews (id INTEGER PRIMARY KEY)')
+      ..execute("INSERT INTO entries (kanji) VALUES ('猫')")
+      ..execute('PRAGMA user_version = 1')
+      ..close();
+
+    final db = AppDatabase(
+      NativeDatabase(File('${directory.path}/seikai.sqlite')),
+    );
+    addTearDown(db.close);
+
+    expect(await db.select(db.entries).get(), isEmpty);
+
+    final rows = await db
+        .customSelect("SELECT name FROM sqlite_master WHERE type = 'table'")
+        .get();
+    final tables = {for (final row in rows) row.read<String>('name')};
+    expect(tables, containsAll(_targetColumns.keys));
+    expect(tables, isNot(contains('reviews')));
+    expect(await _columns(db, 'entries'), _targetColumns['entries']);
+  });
+}

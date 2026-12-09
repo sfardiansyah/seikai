@@ -1,0 +1,75 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+
+import '../../../core/database/database.dart';
+import '../../decoy/domain/decoy_set.dart';
+import '../../note/domain/card.dart';
+import '../../note/domain/entry.dart';
+import '../../note/domain/face.dart';
+import '../domain/repositories.dart';
+
+class DriftStudyRepository implements StudyRepository {
+  const DriftStudyRepository(this.db);
+
+  final AppDatabase db;
+
+  @override
+  Future<Card?> nextDueCard(DateTime now) async {
+    final row =
+        await (db.select(db.cards).join([
+                innerJoin(
+                  db.decoyPools,
+                  db.decoyPools.entryId.equalsExp(db.cards.entryId) &
+                      db.decoyPools.field.equalsExp(db.cards.answerFace),
+                ),
+              ])
+              ..where(db.cards.due.isSmallerOrEqualValue(now))
+              ..orderBy([OrderingTerm.asc(db.cards.due)])
+              ..limit(1))
+            .getSingleOrNull();
+    if (row == null) return null;
+
+    final card = row.readTable(db.cards);
+    return Card(
+      id: card.id,
+      entryId: card.entryId,
+      promptFace: Face.values.byName(card.promptFace),
+      answerFace: Face.values.byName(card.answerFace),
+    );
+  }
+
+  @override
+  Future<Entry?> entryById(int id) async {
+    final row = await (db.select(
+      db.entries,
+    )..where((entry) => entry.id.equals(id))).getSingleOrNull();
+    if (row == null) return null;
+
+    return Entry(
+      id: row.id,
+      kanji: row.kanji,
+      reading: row.reading,
+      gloss: row.gloss,
+    );
+  }
+
+  @override
+  Future<DecoySet?> decoySetFor(int entryId, Face answerFace) async {
+    final pool =
+        await (db.select(db.decoyPools)..where(
+              (pool) =>
+                  pool.entryId.equals(entryId) &
+                  pool.field.equals(answerFace.name),
+            ))
+            .getSingleOrNull();
+    if (pool == null) return null;
+
+    return DecoySet(
+      id: pool.id,
+      entryId: pool.entryId,
+      answerFace: Face.values.byName(pool.field),
+      decoys: (jsonDecode(pool.items) as List).cast<String>(),
+    );
+  }
+}

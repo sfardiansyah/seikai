@@ -1,15 +1,27 @@
-import 'package:drift/drift.dart';
-import 'package:seikai/domain/face.dart';
-import 'package:seikai/infrastructure/database.dart';
+import 'dart:convert';
 
-/// Inserts a due kanji→gloss Card with its Decoy Set so review tests have
+import 'package:drift/drift.dart';
+import 'package:seikai/core/database/database.dart';
+import 'package:seikai/features/note/domain/face.dart';
+
+/// Inserts a due kanji→gloss Card with its Decoy Pool so review tests have
 /// something presentable before the decoy engine exists.
 Future<void> seedReviewableEntry(AppDatabase db) async {
   final now = DateTime.now();
+  final deckId = await db
+      .into(db.decks)
+      .insert(
+        DecksCompanion.insert(
+          name: 'Test deck',
+          meaningLang: 'id',
+          createdAt: now,
+        ),
+      );
   final entryId = await db
       .into(db.entries)
       .insert(
         EntriesCompanion.insert(
+          deckId: Value(deckId),
           kanji: '猫',
           reading: 'ねこ',
           gloss: 'kucing',
@@ -21,27 +33,23 @@ Future<void> seedReviewableEntry(AppDatabase db) async {
       .into(db.cards)
       .insert(
         CardsCompanion.insert(
-          entry: entryId,
+          entryId: entryId,
           promptFace: Face.kanji.name,
           answerFace: Face.gloss.name,
           due: now.subtract(const Duration(minutes: 1)),
         ),
       );
 
-  final setId = await db
-      .into(db.decoySets)
+  await db
+      .into(db.decoyPools)
       .insert(
-        DecoySetsCompanion.insert(entry: entryId, answerFace: Face.gloss.name),
+        DecoyPoolsCompanion.insert(
+          entryId: entryId,
+          field: Face.gloss.name,
+          items: jsonEncode(['anjing', 'burung', 'ikan']),
+          status: const Value('ready'),
+          source: const Value('test'),
+          updatedAt: now,
+        ),
       );
-  for (final text in ['anjing', 'burung', 'ikan']) {
-    await db
-        .into(db.decoys)
-        .insert(
-          DecoysCompanion.insert(
-            decoySet: setId,
-            decoyText: text,
-            source: const Value('test'),
-          ),
-        );
-  }
 }

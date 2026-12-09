@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:seikai/infrastructure/database.dart';
-import 'package:seikai/infrastructure/dictionary/dictionary_pack.dart';
-import 'package:seikai/infrastructure/entry_repository.dart';
-import 'package:seikai/infrastructure/review_repository.dart';
-import 'package:seikai/infrastructure/study_repository.dart';
-import 'package:seikai/presentation/app.dart';
-import 'package:seikai/presentation/providers.dart';
+import 'package:seikai/core/database/database.dart';
+import 'package:seikai/features/dictionary/data/dictionary_pack.dart';
+import 'package:seikai/features/note/data/entry_repository.dart';
+import 'package:seikai/features/review/data/review_repository.dart';
+import 'package:seikai/features/review/data/study_repository.dart';
+import 'package:seikai/core/router/app.dart';
+import 'package:seikai/core/di/providers.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
