@@ -30,11 +30,11 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, DeckRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _meaningLangMeta = const VerificationMeta(
-    'meaningLang',
+  static const VerificationMeta _glossLangMeta = const VerificationMeta(
+    'glossLang',
   );
   @override
-  late final GeneratedColumn<String> meaningLang = GeneratedColumn<String>(
+  late final GeneratedColumn<String> glossLang = GeneratedColumn<String>(
     'meaning_lang',
     aliasedName,
     false,
@@ -69,7 +69,7 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, DeckRow> {
   List<GeneratedColumn> get $columns => [
     id,
     name,
-    meaningLang,
+    glossLang,
     enabledDirections,
     createdAt,
   ];
@@ -98,14 +98,11 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, DeckRow> {
     }
     if (data.containsKey('meaning_lang')) {
       context.handle(
-        _meaningLangMeta,
-        meaningLang.isAcceptableOrUnknown(
-          data['meaning_lang']!,
-          _meaningLangMeta,
-        ),
+        _glossLangMeta,
+        glossLang.isAcceptableOrUnknown(data['meaning_lang']!, _glossLangMeta),
       );
     } else if (isInserting) {
-      context.missing(_meaningLangMeta);
+      context.missing(_glossLangMeta);
     }
     if (data.containsKey('enabled_directions')) {
       context.handle(
@@ -141,7 +138,7 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, DeckRow> {
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
-      meaningLang: attachedDatabase.typeMapping.read(
+      glossLang: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}meaning_lang'],
       )!,
@@ -165,13 +162,13 @@ class $DecksTable extends Decks with TableInfo<$DecksTable, DeckRow> {
 class DeckRow extends DataClass implements Insertable<DeckRow> {
   final int id;
   final String name;
-  final String meaningLang;
+  final String glossLang;
   final String enabledDirections;
   final DateTime createdAt;
   const DeckRow({
     required this.id,
     required this.name,
-    required this.meaningLang,
+    required this.glossLang,
     required this.enabledDirections,
     required this.createdAt,
   });
@@ -180,7 +177,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
-    map['meaning_lang'] = Variable<String>(meaningLang);
+    map['meaning_lang'] = Variable<String>(glossLang);
     map['enabled_directions'] = Variable<String>(enabledDirections);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -190,7 +187,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
     return DecksCompanion(
       id: Value(id),
       name: Value(name),
-      meaningLang: Value(meaningLang),
+      glossLang: Value(glossLang),
       enabledDirections: Value(enabledDirections),
       createdAt: Value(createdAt),
     );
@@ -204,7 +201,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
     return DeckRow(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
-      meaningLang: serializer.fromJson<String>(json['meaningLang']),
+      glossLang: serializer.fromJson<String>(json['glossLang']),
       enabledDirections: serializer.fromJson<String>(json['enabledDirections']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -215,7 +212,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
-      'meaningLang': serializer.toJson<String>(meaningLang),
+      'glossLang': serializer.toJson<String>(glossLang),
       'enabledDirections': serializer.toJson<String>(enabledDirections),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -224,13 +221,13 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
   DeckRow copyWith({
     int? id,
     String? name,
-    String? meaningLang,
+    String? glossLang,
     String? enabledDirections,
     DateTime? createdAt,
   }) => DeckRow(
     id: id ?? this.id,
     name: name ?? this.name,
-    meaningLang: meaningLang ?? this.meaningLang,
+    glossLang: glossLang ?? this.glossLang,
     enabledDirections: enabledDirections ?? this.enabledDirections,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -238,9 +235,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
     return DeckRow(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
-      meaningLang: data.meaningLang.present
-          ? data.meaningLang.value
-          : this.meaningLang,
+      glossLang: data.glossLang.present ? data.glossLang.value : this.glossLang,
       enabledDirections: data.enabledDirections.present
           ? data.enabledDirections.value
           : this.enabledDirections,
@@ -253,7 +248,7 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
     return (StringBuffer('DeckRow(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('meaningLang: $meaningLang, ')
+          ..write('glossLang: $glossLang, ')
           ..write('enabledDirections: $enabledDirections, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -262,14 +257,14 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
 
   @override
   int get hashCode =>
-      Object.hash(id, name, meaningLang, enabledDirections, createdAt);
+      Object.hash(id, name, glossLang, enabledDirections, createdAt);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is DeckRow &&
           other.id == this.id &&
           other.name == this.name &&
-          other.meaningLang == this.meaningLang &&
+          other.glossLang == this.glossLang &&
           other.enabledDirections == this.enabledDirections &&
           other.createdAt == this.createdAt);
 }
@@ -277,36 +272,36 @@ class DeckRow extends DataClass implements Insertable<DeckRow> {
 class DecksCompanion extends UpdateCompanion<DeckRow> {
   final Value<int> id;
   final Value<String> name;
-  final Value<String> meaningLang;
+  final Value<String> glossLang;
   final Value<String> enabledDirections;
   final Value<DateTime> createdAt;
   const DecksCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
-    this.meaningLang = const Value.absent(),
+    this.glossLang = const Value.absent(),
     this.enabledDirections = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   DecksCompanion.insert({
     this.id = const Value.absent(),
     required String name,
-    required String meaningLang,
+    required String glossLang,
     this.enabledDirections = const Value.absent(),
     required DateTime createdAt,
   }) : name = Value(name),
-       meaningLang = Value(meaningLang),
+       glossLang = Value(glossLang),
        createdAt = Value(createdAt);
   static Insertable<DeckRow> custom({
     Expression<int>? id,
     Expression<String>? name,
-    Expression<String>? meaningLang,
+    Expression<String>? glossLang,
     Expression<String>? enabledDirections,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
-      if (meaningLang != null) 'meaning_lang': meaningLang,
+      if (glossLang != null) 'meaning_lang': glossLang,
       if (enabledDirections != null) 'enabled_directions': enabledDirections,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -315,14 +310,14 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
   DecksCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
-    Value<String>? meaningLang,
+    Value<String>? glossLang,
     Value<String>? enabledDirections,
     Value<DateTime>? createdAt,
   }) {
     return DecksCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
-      meaningLang: meaningLang ?? this.meaningLang,
+      glossLang: glossLang ?? this.glossLang,
       enabledDirections: enabledDirections ?? this.enabledDirections,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -337,8 +332,8 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
     if (name.present) {
       map['name'] = Variable<String>(name.value);
     }
-    if (meaningLang.present) {
-      map['meaning_lang'] = Variable<String>(meaningLang.value);
+    if (glossLang.present) {
+      map['meaning_lang'] = Variable<String>(glossLang.value);
     }
     if (enabledDirections.present) {
       map['enabled_directions'] = Variable<String>(enabledDirections.value);
@@ -354,7 +349,7 @@ class DecksCompanion extends UpdateCompanion<DeckRow> {
     return (StringBuffer('DecksCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
-          ..write('meaningLang: $meaningLang, ')
+          ..write('glossLang: $glossLang, ')
           ..write('enabledDirections: $enabledDirections, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -401,8 +396,7 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
     aliasedName,
     false,
     type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('kanji'),
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _kanjiMeta = const VerificationMeta('kanji');
   @override
@@ -530,6 +524,8 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, EntryRow> {
         _writingMeta,
         writing.isAcceptableOrUnknown(data['writing']!, _writingMeta),
       );
+    } else if (isInserting) {
+      context.missing(_writingMeta);
     }
     if (data.containsKey('kanji')) {
       context.handle(
@@ -881,7 +877,7 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
   EntriesCompanion.insert({
     this.id = const Value.absent(),
     this.deckId = const Value.absent(),
-    this.writing = const Value.absent(),
+    required String writing,
     required String kanji,
     this.kanjiEnabled = const Value.absent(),
     required String reading,
@@ -890,7 +886,8 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
     this.exampleJa = const Value.absent(),
     this.exampleTr = const Value.absent(),
     required DateTime createdAt,
-  }) : kanji = Value(kanji),
+  }) : writing = Value(writing),
+       kanji = Value(kanji),
        reading = Value(reading),
        gloss = Value(gloss),
        createdAt = Value(createdAt);
@@ -1787,9 +1784,9 @@ class $DecoyPoolsTable extends DecoyPools
       'REFERENCES entries (id)',
     ),
   );
-  static const VerificationMeta _fieldMeta = const VerificationMeta('field');
+  static const VerificationMeta _faceMeta = const VerificationMeta('face');
   @override
-  late final GeneratedColumn<String> field = GeneratedColumn<String>(
+  late final GeneratedColumn<String> face = GeneratedColumn<String>(
     'field',
     aliasedName,
     false,
@@ -1862,7 +1859,7 @@ class $DecoyPoolsTable extends DecoyPools
   List<GeneratedColumn> get $columns => [
     id,
     entryId,
-    field,
+    face,
     lang,
     items,
     status,
@@ -1895,11 +1892,11 @@ class $DecoyPoolsTable extends DecoyPools
     }
     if (data.containsKey('field')) {
       context.handle(
-        _fieldMeta,
-        field.isAcceptableOrUnknown(data['field']!, _fieldMeta),
+        _faceMeta,
+        face.isAcceptableOrUnknown(data['field']!, _faceMeta),
       );
     } else if (isInserting) {
-      context.missing(_fieldMeta);
+      context.missing(_faceMeta);
     }
     if (data.containsKey('lang')) {
       context.handle(
@@ -1961,7 +1958,7 @@ class $DecoyPoolsTable extends DecoyPools
         DriftSqlType.int,
         data['${effectivePrefix}entry_id'],
       )!,
-      field: attachedDatabase.typeMapping.read(
+      face: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}field'],
       )!,
@@ -2001,7 +1998,7 @@ class $DecoyPoolsTable extends DecoyPools
 class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
   final int id;
   final int entryId;
-  final String field;
+  final String face;
   final String lang;
   final String items;
   final String status;
@@ -2011,7 +2008,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
   const DecoyPoolRow({
     required this.id,
     required this.entryId,
-    required this.field,
+    required this.face,
     required this.lang,
     required this.items,
     required this.status,
@@ -2024,7 +2021,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['entry_id'] = Variable<int>(entryId);
-    map['field'] = Variable<String>(field);
+    map['field'] = Variable<String>(face);
     map['lang'] = Variable<String>(lang);
     map['items'] = Variable<String>(items);
     map['status'] = Variable<String>(status);
@@ -2038,7 +2035,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
     return DecoyPoolsCompanion(
       id: Value(id),
       entryId: Value(entryId),
-      field: Value(field),
+      face: Value(face),
       lang: Value(lang),
       items: Value(items),
       status: Value(status),
@@ -2056,7 +2053,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
     return DecoyPoolRow(
       id: serializer.fromJson<int>(json['id']),
       entryId: serializer.fromJson<int>(json['entryId']),
-      field: serializer.fromJson<String>(json['field']),
+      face: serializer.fromJson<String>(json['face']),
       lang: serializer.fromJson<String>(json['lang']),
       items: serializer.fromJson<String>(json['items']),
       status: serializer.fromJson<String>(json['status']),
@@ -2071,7 +2068,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'entryId': serializer.toJson<int>(entryId),
-      'field': serializer.toJson<String>(field),
+      'face': serializer.toJson<String>(face),
       'lang': serializer.toJson<String>(lang),
       'items': serializer.toJson<String>(items),
       'status': serializer.toJson<String>(status),
@@ -2084,7 +2081,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
   DecoyPoolRow copyWith({
     int? id,
     int? entryId,
-    String? field,
+    String? face,
     String? lang,
     String? items,
     String? status,
@@ -2094,7 +2091,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
   }) => DecoyPoolRow(
     id: id ?? this.id,
     entryId: entryId ?? this.entryId,
-    field: field ?? this.field,
+    face: face ?? this.face,
     lang: lang ?? this.lang,
     items: items ?? this.items,
     status: status ?? this.status,
@@ -2106,7 +2103,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
     return DecoyPoolRow(
       id: data.id.present ? data.id.value : this.id,
       entryId: data.entryId.present ? data.entryId.value : this.entryId,
-      field: data.field.present ? data.field.value : this.field,
+      face: data.face.present ? data.face.value : this.face,
       lang: data.lang.present ? data.lang.value : this.lang,
       items: data.items.present ? data.items.value : this.items,
       status: data.status.present ? data.status.value : this.status,
@@ -2123,7 +2120,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
     return (StringBuffer('DecoyPoolRow(')
           ..write('id: $id, ')
           ..write('entryId: $entryId, ')
-          ..write('field: $field, ')
+          ..write('face: $face, ')
           ..write('lang: $lang, ')
           ..write('items: $items, ')
           ..write('status: $status, ')
@@ -2138,7 +2135,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
   int get hashCode => Object.hash(
     id,
     entryId,
-    field,
+    face,
     lang,
     items,
     status,
@@ -2152,7 +2149,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
       (other is DecoyPoolRow &&
           other.id == this.id &&
           other.entryId == this.entryId &&
-          other.field == this.field &&
+          other.face == this.face &&
           other.lang == this.lang &&
           other.items == this.items &&
           other.status == this.status &&
@@ -2164,7 +2161,7 @@ class DecoyPoolRow extends DataClass implements Insertable<DecoyPoolRow> {
 class DecoyPoolsCompanion extends UpdateCompanion<DecoyPoolRow> {
   final Value<int> id;
   final Value<int> entryId;
-  final Value<String> field;
+  final Value<String> face;
   final Value<String> lang;
   final Value<String> items;
   final Value<String> status;
@@ -2174,7 +2171,7 @@ class DecoyPoolsCompanion extends UpdateCompanion<DecoyPoolRow> {
   const DecoyPoolsCompanion({
     this.id = const Value.absent(),
     this.entryId = const Value.absent(),
-    this.field = const Value.absent(),
+    this.face = const Value.absent(),
     this.lang = const Value.absent(),
     this.items = const Value.absent(),
     this.status = const Value.absent(),
@@ -2185,7 +2182,7 @@ class DecoyPoolsCompanion extends UpdateCompanion<DecoyPoolRow> {
   DecoyPoolsCompanion.insert({
     this.id = const Value.absent(),
     required int entryId,
-    required String field,
+    required String face,
     this.lang = const Value.absent(),
     required String items,
     this.status = const Value.absent(),
@@ -2193,13 +2190,13 @@ class DecoyPoolsCompanion extends UpdateCompanion<DecoyPoolRow> {
     this.promptVersion = const Value.absent(),
     required DateTime updatedAt,
   }) : entryId = Value(entryId),
-       field = Value(field),
+       face = Value(face),
        items = Value(items),
        updatedAt = Value(updatedAt);
   static Insertable<DecoyPoolRow> custom({
     Expression<int>? id,
     Expression<int>? entryId,
-    Expression<String>? field,
+    Expression<String>? face,
     Expression<String>? lang,
     Expression<String>? items,
     Expression<String>? status,
@@ -2210,7 +2207,7 @@ class DecoyPoolsCompanion extends UpdateCompanion<DecoyPoolRow> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (entryId != null) 'entry_id': entryId,
-      if (field != null) 'field': field,
+      if (face != null) 'field': face,
       if (lang != null) 'lang': lang,
       if (items != null) 'items': items,
       if (status != null) 'status': status,
@@ -2223,7 +2220,7 @@ class DecoyPoolsCompanion extends UpdateCompanion<DecoyPoolRow> {
   DecoyPoolsCompanion copyWith({
     Value<int>? id,
     Value<int>? entryId,
-    Value<String>? field,
+    Value<String>? face,
     Value<String>? lang,
     Value<String>? items,
     Value<String>? status,
@@ -2234,7 +2231,7 @@ class DecoyPoolsCompanion extends UpdateCompanion<DecoyPoolRow> {
     return DecoyPoolsCompanion(
       id: id ?? this.id,
       entryId: entryId ?? this.entryId,
-      field: field ?? this.field,
+      face: face ?? this.face,
       lang: lang ?? this.lang,
       items: items ?? this.items,
       status: status ?? this.status,
@@ -2253,8 +2250,8 @@ class DecoyPoolsCompanion extends UpdateCompanion<DecoyPoolRow> {
     if (entryId.present) {
       map['entry_id'] = Variable<int>(entryId.value);
     }
-    if (field.present) {
-      map['field'] = Variable<String>(field.value);
+    if (face.present) {
+      map['field'] = Variable<String>(face.value);
     }
     if (lang.present) {
       map['lang'] = Variable<String>(lang.value);
@@ -2282,7 +2279,7 @@ class DecoyPoolsCompanion extends UpdateCompanion<DecoyPoolRow> {
     return (StringBuffer('DecoyPoolsCompanion(')
           ..write('id: $id, ')
           ..write('entryId: $entryId, ')
-          ..write('field: $field, ')
+          ..write('face: $face, ')
           ..write('lang: $lang, ')
           ..write('items: $items, ')
           ..write('status: $status, ')
@@ -2628,9 +2625,9 @@ class $GenerationJobsTable extends GenerationJobs
       'REFERENCES entries (id)',
     ),
   );
-  static const VerificationMeta _fieldsMeta = const VerificationMeta('fields');
+  static const VerificationMeta _facesMeta = const VerificationMeta('faces');
   @override
-  late final GeneratedColumn<String> fields = GeneratedColumn<String>(
+  late final GeneratedColumn<String> faces = GeneratedColumn<String>(
     'fields',
     aliasedName,
     false,
@@ -2674,7 +2671,7 @@ class $GenerationJobsTable extends GenerationJobs
   List<GeneratedColumn> get $columns => [
     id,
     entryId,
-    fields,
+    faces,
     attempts,
     nextRetryAt,
     status,
@@ -2704,11 +2701,11 @@ class $GenerationJobsTable extends GenerationJobs
     }
     if (data.containsKey('fields')) {
       context.handle(
-        _fieldsMeta,
-        fields.isAcceptableOrUnknown(data['fields']!, _fieldsMeta),
+        _facesMeta,
+        faces.isAcceptableOrUnknown(data['fields']!, _facesMeta),
       );
     } else if (isInserting) {
-      context.missing(_fieldsMeta);
+      context.missing(_facesMeta);
     }
     if (data.containsKey('attempts')) {
       context.handle(
@@ -2748,7 +2745,7 @@ class $GenerationJobsTable extends GenerationJobs
         DriftSqlType.int,
         data['${effectivePrefix}entry_id'],
       )!,
-      fields: attachedDatabase.typeMapping.read(
+      faces: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}fields'],
       )!,
@@ -2777,14 +2774,14 @@ class GenerationJobRow extends DataClass
     implements Insertable<GenerationJobRow> {
   final int id;
   final int entryId;
-  final String fields;
+  final String faces;
   final int attempts;
   final DateTime? nextRetryAt;
   final String status;
   const GenerationJobRow({
     required this.id,
     required this.entryId,
-    required this.fields,
+    required this.faces,
     required this.attempts,
     this.nextRetryAt,
     required this.status,
@@ -2794,7 +2791,7 @@ class GenerationJobRow extends DataClass
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['entry_id'] = Variable<int>(entryId);
-    map['fields'] = Variable<String>(fields);
+    map['fields'] = Variable<String>(faces);
     map['attempts'] = Variable<int>(attempts);
     if (!nullToAbsent || nextRetryAt != null) {
       map['next_retry_at'] = Variable<DateTime>(nextRetryAt);
@@ -2807,7 +2804,7 @@ class GenerationJobRow extends DataClass
     return GenerationJobsCompanion(
       id: Value(id),
       entryId: Value(entryId),
-      fields: Value(fields),
+      faces: Value(faces),
       attempts: Value(attempts),
       nextRetryAt: nextRetryAt == null && nullToAbsent
           ? const Value.absent()
@@ -2824,7 +2821,7 @@ class GenerationJobRow extends DataClass
     return GenerationJobRow(
       id: serializer.fromJson<int>(json['id']),
       entryId: serializer.fromJson<int>(json['entryId']),
-      fields: serializer.fromJson<String>(json['fields']),
+      faces: serializer.fromJson<String>(json['faces']),
       attempts: serializer.fromJson<int>(json['attempts']),
       nextRetryAt: serializer.fromJson<DateTime?>(json['nextRetryAt']),
       status: serializer.fromJson<String>(json['status']),
@@ -2836,7 +2833,7 @@ class GenerationJobRow extends DataClass
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'entryId': serializer.toJson<int>(entryId),
-      'fields': serializer.toJson<String>(fields),
+      'faces': serializer.toJson<String>(faces),
       'attempts': serializer.toJson<int>(attempts),
       'nextRetryAt': serializer.toJson<DateTime?>(nextRetryAt),
       'status': serializer.toJson<String>(status),
@@ -2846,14 +2843,14 @@ class GenerationJobRow extends DataClass
   GenerationJobRow copyWith({
     int? id,
     int? entryId,
-    String? fields,
+    String? faces,
     int? attempts,
     Value<DateTime?> nextRetryAt = const Value.absent(),
     String? status,
   }) => GenerationJobRow(
     id: id ?? this.id,
     entryId: entryId ?? this.entryId,
-    fields: fields ?? this.fields,
+    faces: faces ?? this.faces,
     attempts: attempts ?? this.attempts,
     nextRetryAt: nextRetryAt.present ? nextRetryAt.value : this.nextRetryAt,
     status: status ?? this.status,
@@ -2862,7 +2859,7 @@ class GenerationJobRow extends DataClass
     return GenerationJobRow(
       id: data.id.present ? data.id.value : this.id,
       entryId: data.entryId.present ? data.entryId.value : this.entryId,
-      fields: data.fields.present ? data.fields.value : this.fields,
+      faces: data.faces.present ? data.faces.value : this.faces,
       attempts: data.attempts.present ? data.attempts.value : this.attempts,
       nextRetryAt: data.nextRetryAt.present
           ? data.nextRetryAt.value
@@ -2876,7 +2873,7 @@ class GenerationJobRow extends DataClass
     return (StringBuffer('GenerationJobRow(')
           ..write('id: $id, ')
           ..write('entryId: $entryId, ')
-          ..write('fields: $fields, ')
+          ..write('faces: $faces, ')
           ..write('attempts: $attempts, ')
           ..write('nextRetryAt: $nextRetryAt, ')
           ..write('status: $status')
@@ -2886,14 +2883,14 @@ class GenerationJobRow extends DataClass
 
   @override
   int get hashCode =>
-      Object.hash(id, entryId, fields, attempts, nextRetryAt, status);
+      Object.hash(id, entryId, faces, attempts, nextRetryAt, status);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is GenerationJobRow &&
           other.id == this.id &&
           other.entryId == this.entryId &&
-          other.fields == this.fields &&
+          other.faces == this.faces &&
           other.attempts == this.attempts &&
           other.nextRetryAt == this.nextRetryAt &&
           other.status == this.status);
@@ -2902,14 +2899,14 @@ class GenerationJobRow extends DataClass
 class GenerationJobsCompanion extends UpdateCompanion<GenerationJobRow> {
   final Value<int> id;
   final Value<int> entryId;
-  final Value<String> fields;
+  final Value<String> faces;
   final Value<int> attempts;
   final Value<DateTime?> nextRetryAt;
   final Value<String> status;
   const GenerationJobsCompanion({
     this.id = const Value.absent(),
     this.entryId = const Value.absent(),
-    this.fields = const Value.absent(),
+    this.faces = const Value.absent(),
     this.attempts = const Value.absent(),
     this.nextRetryAt = const Value.absent(),
     this.status = const Value.absent(),
@@ -2917,16 +2914,16 @@ class GenerationJobsCompanion extends UpdateCompanion<GenerationJobRow> {
   GenerationJobsCompanion.insert({
     this.id = const Value.absent(),
     required int entryId,
-    required String fields,
+    required String faces,
     this.attempts = const Value.absent(),
     this.nextRetryAt = const Value.absent(),
     this.status = const Value.absent(),
   }) : entryId = Value(entryId),
-       fields = Value(fields);
+       faces = Value(faces);
   static Insertable<GenerationJobRow> custom({
     Expression<int>? id,
     Expression<int>? entryId,
-    Expression<String>? fields,
+    Expression<String>? faces,
     Expression<int>? attempts,
     Expression<DateTime>? nextRetryAt,
     Expression<String>? status,
@@ -2934,7 +2931,7 @@ class GenerationJobsCompanion extends UpdateCompanion<GenerationJobRow> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (entryId != null) 'entry_id': entryId,
-      if (fields != null) 'fields': fields,
+      if (faces != null) 'fields': faces,
       if (attempts != null) 'attempts': attempts,
       if (nextRetryAt != null) 'next_retry_at': nextRetryAt,
       if (status != null) 'status': status,
@@ -2944,7 +2941,7 @@ class GenerationJobsCompanion extends UpdateCompanion<GenerationJobRow> {
   GenerationJobsCompanion copyWith({
     Value<int>? id,
     Value<int>? entryId,
-    Value<String>? fields,
+    Value<String>? faces,
     Value<int>? attempts,
     Value<DateTime?>? nextRetryAt,
     Value<String>? status,
@@ -2952,7 +2949,7 @@ class GenerationJobsCompanion extends UpdateCompanion<GenerationJobRow> {
     return GenerationJobsCompanion(
       id: id ?? this.id,
       entryId: entryId ?? this.entryId,
-      fields: fields ?? this.fields,
+      faces: faces ?? this.faces,
       attempts: attempts ?? this.attempts,
       nextRetryAt: nextRetryAt ?? this.nextRetryAt,
       status: status ?? this.status,
@@ -2968,8 +2965,8 @@ class GenerationJobsCompanion extends UpdateCompanion<GenerationJobRow> {
     if (entryId.present) {
       map['entry_id'] = Variable<int>(entryId.value);
     }
-    if (fields.present) {
-      map['fields'] = Variable<String>(fields.value);
+    if (faces.present) {
+      map['fields'] = Variable<String>(faces.value);
     }
     if (attempts.present) {
       map['attempts'] = Variable<int>(attempts.value);
@@ -2988,7 +2985,7 @@ class GenerationJobsCompanion extends UpdateCompanion<GenerationJobRow> {
     return (StringBuffer('GenerationJobsCompanion(')
           ..write('id: $id, ')
           ..write('entryId: $entryId, ')
-          ..write('fields: $fields, ')
+          ..write('faces: $faces, ')
           ..write('attempts: $attempts, ')
           ..write('nextRetryAt: $nextRetryAt, ')
           ..write('status: $status')
@@ -3667,9 +3664,9 @@ class $ReviewLogsTable extends ReviewLogs
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
-  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
+  static const VerificationMeta _gradeMeta = const VerificationMeta('grade');
   @override
-  late final GeneratedColumn<String> rating = GeneratedColumn<String>(
+  late final GeneratedColumn<String> grade = GeneratedColumn<String>(
     'rating',
     aliasedName,
     false,
@@ -3744,7 +3741,7 @@ class $ReviewLogsTable extends ReviewLogs
     cardId,
     sessionId,
     roundNo,
-    rating,
+    grade,
     correct,
     chosenOption,
     responseMs,
@@ -3788,11 +3785,11 @@ class $ReviewLogsTable extends ReviewLogs
     }
     if (data.containsKey('rating')) {
       context.handle(
-        _ratingMeta,
-        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
+        _gradeMeta,
+        grade.isAcceptableOrUnknown(data['rating']!, _gradeMeta),
       );
     } else if (isInserting) {
-      context.missing(_ratingMeta);
+      context.missing(_gradeMeta);
     }
     if (data.containsKey('correct')) {
       context.handle(
@@ -3860,7 +3857,7 @@ class $ReviewLogsTable extends ReviewLogs
         DriftSqlType.int,
         data['${effectivePrefix}round_no'],
       )!,
-      rating: attachedDatabase.typeMapping.read(
+      grade: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}rating'],
       )!,
@@ -3898,7 +3895,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
   final int cardId;
   final int? sessionId;
   final int roundNo;
-  final String rating;
+  final String grade;
   final bool correct;
   final String chosenOption;
   final int responseMs;
@@ -3909,7 +3906,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
     required this.cardId,
     this.sessionId,
     required this.roundNo,
-    required this.rating,
+    required this.grade,
     required this.correct,
     required this.chosenOption,
     required this.responseMs,
@@ -3925,7 +3922,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
       map['session_id'] = Variable<int>(sessionId);
     }
     map['round_no'] = Variable<int>(roundNo);
-    map['rating'] = Variable<String>(rating);
+    map['rating'] = Variable<String>(grade);
     map['correct'] = Variable<bool>(correct);
     map['chosen_option'] = Variable<String>(chosenOption);
     map['response_ms'] = Variable<int>(responseMs);
@@ -3942,7 +3939,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
           ? const Value.absent()
           : Value(sessionId),
       roundNo: Value(roundNo),
-      rating: Value(rating),
+      grade: Value(grade),
       correct: Value(correct),
       chosenOption: Value(chosenOption),
       responseMs: Value(responseMs),
@@ -3961,7 +3958,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
       cardId: serializer.fromJson<int>(json['cardId']),
       sessionId: serializer.fromJson<int?>(json['sessionId']),
       roundNo: serializer.fromJson<int>(json['roundNo']),
-      rating: serializer.fromJson<String>(json['rating']),
+      grade: serializer.fromJson<String>(json['grade']),
       correct: serializer.fromJson<bool>(json['correct']),
       chosenOption: serializer.fromJson<String>(json['chosenOption']),
       responseMs: serializer.fromJson<int>(json['responseMs']),
@@ -3977,7 +3974,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
       'cardId': serializer.toJson<int>(cardId),
       'sessionId': serializer.toJson<int?>(sessionId),
       'roundNo': serializer.toJson<int>(roundNo),
-      'rating': serializer.toJson<String>(rating),
+      'grade': serializer.toJson<String>(grade),
       'correct': serializer.toJson<bool>(correct),
       'chosenOption': serializer.toJson<String>(chosenOption),
       'responseMs': serializer.toJson<int>(responseMs),
@@ -3991,7 +3988,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
     int? cardId,
     Value<int?> sessionId = const Value.absent(),
     int? roundNo,
-    String? rating,
+    String? grade,
     bool? correct,
     String? chosenOption,
     int? responseMs,
@@ -4002,7 +3999,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
     cardId: cardId ?? this.cardId,
     sessionId: sessionId.present ? sessionId.value : this.sessionId,
     roundNo: roundNo ?? this.roundNo,
-    rating: rating ?? this.rating,
+    grade: grade ?? this.grade,
     correct: correct ?? this.correct,
     chosenOption: chosenOption ?? this.chosenOption,
     responseMs: responseMs ?? this.responseMs,
@@ -4015,7 +4012,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
       cardId: data.cardId.present ? data.cardId.value : this.cardId,
       sessionId: data.sessionId.present ? data.sessionId.value : this.sessionId,
       roundNo: data.roundNo.present ? data.roundNo.value : this.roundNo,
-      rating: data.rating.present ? data.rating.value : this.rating,
+      grade: data.grade.present ? data.grade.value : this.grade,
       correct: data.correct.present ? data.correct.value : this.correct,
       chosenOption: data.chosenOption.present
           ? data.chosenOption.value
@@ -4037,7 +4034,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
           ..write('cardId: $cardId, ')
           ..write('sessionId: $sessionId, ')
           ..write('roundNo: $roundNo, ')
-          ..write('rating: $rating, ')
+          ..write('grade: $grade, ')
           ..write('correct: $correct, ')
           ..write('chosenOption: $chosenOption, ')
           ..write('responseMs: $responseMs, ')
@@ -4053,7 +4050,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
     cardId,
     sessionId,
     roundNo,
-    rating,
+    grade,
     correct,
     chosenOption,
     responseMs,
@@ -4068,7 +4065,7 @@ class ReviewLogRow extends DataClass implements Insertable<ReviewLogRow> {
           other.cardId == this.cardId &&
           other.sessionId == this.sessionId &&
           other.roundNo == this.roundNo &&
-          other.rating == this.rating &&
+          other.grade == this.grade &&
           other.correct == this.correct &&
           other.chosenOption == this.chosenOption &&
           other.responseMs == this.responseMs &&
@@ -4081,7 +4078,7 @@ class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
   final Value<int> cardId;
   final Value<int?> sessionId;
   final Value<int> roundNo;
-  final Value<String> rating;
+  final Value<String> grade;
   final Value<bool> correct;
   final Value<String> chosenOption;
   final Value<int> responseMs;
@@ -4092,7 +4089,7 @@ class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
     this.cardId = const Value.absent(),
     this.sessionId = const Value.absent(),
     this.roundNo = const Value.absent(),
-    this.rating = const Value.absent(),
+    this.grade = const Value.absent(),
     this.correct = const Value.absent(),
     this.chosenOption = const Value.absent(),
     this.responseMs = const Value.absent(),
@@ -4104,14 +4101,14 @@ class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
     required int cardId,
     this.sessionId = const Value.absent(),
     this.roundNo = const Value.absent(),
-    required String rating,
+    required String grade,
     required bool correct,
     required String chosenOption,
     required int responseMs,
     this.guessed = const Value.absent(),
     required DateTime reviewedAt,
   }) : cardId = Value(cardId),
-       rating = Value(rating),
+       grade = Value(grade),
        correct = Value(correct),
        chosenOption = Value(chosenOption),
        responseMs = Value(responseMs),
@@ -4121,7 +4118,7 @@ class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
     Expression<int>? cardId,
     Expression<int>? sessionId,
     Expression<int>? roundNo,
-    Expression<String>? rating,
+    Expression<String>? grade,
     Expression<bool>? correct,
     Expression<String>? chosenOption,
     Expression<int>? responseMs,
@@ -4133,7 +4130,7 @@ class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
       if (cardId != null) 'card_id': cardId,
       if (sessionId != null) 'session_id': sessionId,
       if (roundNo != null) 'round_no': roundNo,
-      if (rating != null) 'rating': rating,
+      if (grade != null) 'rating': grade,
       if (correct != null) 'correct': correct,
       if (chosenOption != null) 'chosen_option': chosenOption,
       if (responseMs != null) 'response_ms': responseMs,
@@ -4147,7 +4144,7 @@ class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
     Value<int>? cardId,
     Value<int?>? sessionId,
     Value<int>? roundNo,
-    Value<String>? rating,
+    Value<String>? grade,
     Value<bool>? correct,
     Value<String>? chosenOption,
     Value<int>? responseMs,
@@ -4159,7 +4156,7 @@ class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
       cardId: cardId ?? this.cardId,
       sessionId: sessionId ?? this.sessionId,
       roundNo: roundNo ?? this.roundNo,
-      rating: rating ?? this.rating,
+      grade: grade ?? this.grade,
       correct: correct ?? this.correct,
       chosenOption: chosenOption ?? this.chosenOption,
       responseMs: responseMs ?? this.responseMs,
@@ -4183,8 +4180,8 @@ class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
     if (roundNo.present) {
       map['round_no'] = Variable<int>(roundNo.value);
     }
-    if (rating.present) {
-      map['rating'] = Variable<String>(rating.value);
+    if (grade.present) {
+      map['rating'] = Variable<String>(grade.value);
     }
     if (correct.present) {
       map['correct'] = Variable<bool>(correct.value);
@@ -4211,7 +4208,7 @@ class ReviewLogsCompanion extends UpdateCompanion<ReviewLogRow> {
           ..write('cardId: $cardId, ')
           ..write('sessionId: $sessionId, ')
           ..write('roundNo: $roundNo, ')
-          ..write('rating: $rating, ')
+          ..write('grade: $grade, ')
           ..write('correct: $correct, ')
           ..write('chosenOption: $chosenOption, ')
           ..write('responseMs: $responseMs, ')
@@ -5670,14 +5667,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
 typedef $$DecksTableCreateCompanionBuilder = DecksCompanion Function({
   Value<int> id,
   required String name,
-  required String meaningLang,
+  required String glossLang,
   Value<String> enabledDirections,
   required DateTime createdAt,
 });
 typedef $$DecksTableUpdateCompanionBuilder = DecksCompanion Function({
   Value<int> id,
   Value<String> name,
-  Value<String> meaningLang,
+  Value<String> glossLang,
   Value<String> enabledDirections,
   Value<DateTime> createdAt,
 });
@@ -5724,8 +5721,8 @@ class $$DecksTableFilterComposer extends Composer<_$AppDatabase, $DecksTable> {
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get meaningLang => $composableBuilder(
-    column: $table.meaningLang,
+  ColumnFilters<String> get glossLang => $composableBuilder(
+    column: $table.glossLang,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5784,8 +5781,8 @@ class $$DecksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get meaningLang => $composableBuilder(
-    column: $table.meaningLang,
+  ColumnOrderings<String> get glossLang => $composableBuilder(
+    column: $table.glossLang,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -5815,10 +5812,8 @@ class $$DecksTableAnnotationComposer
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
 
-  GeneratedColumn<String> get meaningLang => $composableBuilder(
-    column: $table.meaningLang,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get glossLang =>
+      $composableBuilder(column: $table.glossLang, builder: (column) => column);
 
   GeneratedColumn<String> get enabledDirections => $composableBuilder(
     column: $table.enabledDirections,
@@ -5884,13 +5879,13 @@ class $$DecksTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
-                Value<String> meaningLang = const Value.absent(),
+                Value<String> glossLang = const Value.absent(),
                 Value<String> enabledDirections = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => DecksCompanion(
                 id: id,
                 name: name,
-                meaningLang: meaningLang,
+                glossLang: glossLang,
                 enabledDirections: enabledDirections,
                 createdAt: createdAt,
               ),
@@ -5898,13 +5893,13 @@ class $$DecksTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
-                required String meaningLang,
+                required String glossLang,
                 Value<String> enabledDirections = const Value.absent(),
                 required DateTime createdAt,
               }) => DecksCompanion.insert(
                 id: id,
                 name: name,
-                meaningLang: meaningLang,
+                glossLang: glossLang,
                 enabledDirections: enabledDirections,
                 createdAt: createdAt,
               ),
@@ -5965,7 +5960,7 @@ typedef $$DecksTableProcessedTableManager =
 typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
   Value<int> id,
   Value<int?> deckId,
-  Value<String> writing,
+  required String writing,
   required String kanji,
   Value<bool> kanjiEnabled,
   required String reading,
@@ -6508,7 +6503,7 @@ class $$EntriesTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int?> deckId = const Value.absent(),
-                Value<String> writing = const Value.absent(),
+                required String writing,
                 required String kanji,
                 Value<bool> kanjiEnabled = const Value.absent(),
                 required String reading,
@@ -7222,7 +7217,7 @@ typedef $$CardsTableProcessedTableManager =
 typedef $$DecoyPoolsTableCreateCompanionBuilder = DecoyPoolsCompanion Function({
   Value<int> id,
   required int entryId,
-  required String field,
+  required String face,
   Value<String> lang,
   required String items,
   Value<String> status,
@@ -7233,7 +7228,7 @@ typedef $$DecoyPoolsTableCreateCompanionBuilder = DecoyPoolsCompanion Function({
 typedef $$DecoyPoolsTableUpdateCompanionBuilder = DecoyPoolsCompanion Function({
   Value<int> id,
   Value<int> entryId,
-  Value<String> field,
+  Value<String> face,
   Value<String> lang,
   Value<String> items,
   Value<String> status,
@@ -7296,8 +7291,8 @@ class $$DecoyPoolsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get field => $composableBuilder(
-    column: $table.field,
+  ColumnFilters<String> get face => $composableBuilder(
+    column: $table.face,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7394,8 +7389,8 @@ class $$DecoyPoolsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get field => $composableBuilder(
-    column: $table.field,
+  ColumnOrderings<String> get face => $composableBuilder(
+    column: $table.face,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -7465,8 +7460,8 @@ class $$DecoyPoolsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get field =>
-      $composableBuilder(column: $table.field, builder: (column) => column);
+  GeneratedColumn<String> get face =>
+      $composableBuilder(column: $table.face, builder: (column) => column);
 
   GeneratedColumn<String> get lang =>
       $composableBuilder(column: $table.lang, builder: (column) => column);
@@ -7567,7 +7562,7 @@ class $$DecoyPoolsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> entryId = const Value.absent(),
-                Value<String> field = const Value.absent(),
+                Value<String> face = const Value.absent(),
                 Value<String> lang = const Value.absent(),
                 Value<String> items = const Value.absent(),
                 Value<String> status = const Value.absent(),
@@ -7577,7 +7572,7 @@ class $$DecoyPoolsTableTableManager
               }) => DecoyPoolsCompanion(
                 id: id,
                 entryId: entryId,
-                field: field,
+                face: face,
                 lang: lang,
                 items: items,
                 status: status,
@@ -7589,7 +7584,7 @@ class $$DecoyPoolsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required int entryId,
-                required String field,
+                required String face,
                 Value<String> lang = const Value.absent(),
                 required String items,
                 Value<String> status = const Value.absent(),
@@ -7599,7 +7594,7 @@ class $$DecoyPoolsTableTableManager
               }) => DecoyPoolsCompanion.insert(
                 id: id,
                 entryId: entryId,
-                field: field,
+                face: face,
                 lang: lang,
                 items: items,
                 status: status,
@@ -7989,7 +7984,7 @@ typedef $$GenerationJobsTableCreateCompanionBuilder =
     GenerationJobsCompanion Function({
       Value<int> id,
       required int entryId,
-      required String fields,
+      required String faces,
       Value<int> attempts,
       Value<DateTime?> nextRetryAt,
       Value<String> status,
@@ -7998,7 +7993,7 @@ typedef $$GenerationJobsTableUpdateCompanionBuilder =
     GenerationJobsCompanion Function({
       Value<int> id,
       Value<int> entryId,
-      Value<String> fields,
+      Value<String> faces,
       Value<int> attempts,
       Value<DateTime?> nextRetryAt,
       Value<String> status,
@@ -8045,8 +8040,8 @@ class $$GenerationJobsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get fields => $composableBuilder(
-    column: $table.fields,
+  ColumnFilters<String> get faces => $composableBuilder(
+    column: $table.faces,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8103,8 +8098,8 @@ class $$GenerationJobsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get fields => $composableBuilder(
-    column: $table.fields,
+  ColumnOrderings<String> get faces => $composableBuilder(
+    column: $table.faces,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8159,8 +8154,8 @@ class $$GenerationJobsTableAnnotationComposer
   GeneratedColumn<int> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
 
-  GeneratedColumn<String> get fields =>
-      $composableBuilder(column: $table.fields, builder: (column) => column);
+  GeneratedColumn<String> get faces =>
+      $composableBuilder(column: $table.faces, builder: (column) => column);
 
   GeneratedColumn<int> get attempts =>
       $composableBuilder(column: $table.attempts, builder: (column) => column);
@@ -8229,14 +8224,14 @@ class $$GenerationJobsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> entryId = const Value.absent(),
-                Value<String> fields = const Value.absent(),
+                Value<String> faces = const Value.absent(),
                 Value<int> attempts = const Value.absent(),
                 Value<DateTime?> nextRetryAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
               }) => GenerationJobsCompanion(
                 id: id,
                 entryId: entryId,
-                fields: fields,
+                faces: faces,
                 attempts: attempts,
                 nextRetryAt: nextRetryAt,
                 status: status,
@@ -8245,14 +8240,14 @@ class $$GenerationJobsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required int entryId,
-                required String fields,
+                required String faces,
                 Value<int> attempts = const Value.absent(),
                 Value<DateTime?> nextRetryAt = const Value.absent(),
                 Value<String> status = const Value.absent(),
               }) => GenerationJobsCompanion.insert(
                 id: id,
                 entryId: entryId,
-                fields: fields,
+                faces: faces,
                 attempts: attempts,
                 nextRetryAt: nextRetryAt,
                 status: status,
@@ -8799,7 +8794,7 @@ typedef $$ReviewLogsTableCreateCompanionBuilder = ReviewLogsCompanion Function({
   required int cardId,
   Value<int?> sessionId,
   Value<int> roundNo,
-  required String rating,
+  required String grade,
   required bool correct,
   required String chosenOption,
   required int responseMs,
@@ -8811,7 +8806,7 @@ typedef $$ReviewLogsTableUpdateCompanionBuilder = ReviewLogsCompanion Function({
   Value<int> cardId,
   Value<int?> sessionId,
   Value<int> roundNo,
-  Value<String> rating,
+  Value<String> grade,
   Value<bool> correct,
   Value<String> chosenOption,
   Value<int> responseMs,
@@ -8878,8 +8873,8 @@ class $$ReviewLogsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get rating => $composableBuilder(
-    column: $table.rating,
+  ColumnFilters<String> get grade => $composableBuilder(
+    column: $table.grade,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8974,8 +8969,8 @@ class $$ReviewLogsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get rating => $composableBuilder(
-    column: $table.rating,
+  ColumnOrderings<String> get grade => $composableBuilder(
+    column: $table.grade,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -9066,8 +9061,8 @@ class $$ReviewLogsTableAnnotationComposer
   GeneratedColumn<int> get roundNo =>
       $composableBuilder(column: $table.roundNo, builder: (column) => column);
 
-  GeneratedColumn<String> get rating =>
-      $composableBuilder(column: $table.rating, builder: (column) => column);
+  GeneratedColumn<String> get grade =>
+      $composableBuilder(column: $table.grade, builder: (column) => column);
 
   GeneratedColumn<bool> get correct =>
       $composableBuilder(column: $table.correct, builder: (column) => column);
@@ -9169,7 +9164,7 @@ class $$ReviewLogsTableTableManager
                 Value<int> cardId = const Value.absent(),
                 Value<int?> sessionId = const Value.absent(),
                 Value<int> roundNo = const Value.absent(),
-                Value<String> rating = const Value.absent(),
+                Value<String> grade = const Value.absent(),
                 Value<bool> correct = const Value.absent(),
                 Value<String> chosenOption = const Value.absent(),
                 Value<int> responseMs = const Value.absent(),
@@ -9180,7 +9175,7 @@ class $$ReviewLogsTableTableManager
                 cardId: cardId,
                 sessionId: sessionId,
                 roundNo: roundNo,
-                rating: rating,
+                grade: grade,
                 correct: correct,
                 chosenOption: chosenOption,
                 responseMs: responseMs,
@@ -9193,7 +9188,7 @@ class $$ReviewLogsTableTableManager
                 required int cardId,
                 Value<int?> sessionId = const Value.absent(),
                 Value<int> roundNo = const Value.absent(),
-                required String rating,
+                required String grade,
                 required bool correct,
                 required String chosenOption,
                 required int responseMs,
@@ -9204,7 +9199,7 @@ class $$ReviewLogsTableTableManager
                 cardId: cardId,
                 sessionId: sessionId,
                 roundNo: roundNo,
-                rating: rating,
+                grade: grade,
                 correct: correct,
                 chosenOption: chosenOption,
                 responseMs: responseMs,

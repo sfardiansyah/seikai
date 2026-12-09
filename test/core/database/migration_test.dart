@@ -111,6 +111,14 @@ void main() {
       expect(await _columns(db, table.key), table.value, reason: table.key);
     }
 
+    final index = await db
+        .customSelect("PRAGMA index_info('decoy_pools_entry_field_lang')")
+        .get();
+    expect(
+      {for (final row in index) row.read<String>('name')},
+      {'entry_id', 'field', 'lang'},
+    );
+
     expect(await db.select(db.decks).get(), isEmpty);
     expect(await db.select(db.cards).get(), isEmpty);
   });

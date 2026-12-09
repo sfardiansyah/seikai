@@ -21,7 +21,8 @@ class DriftStudyRepository implements StudyRepository {
                 innerJoin(
                   db.decoyPools,
                   db.decoyPools.entryId.equalsExp(db.cards.entryId) &
-                      db.decoyPools.field.equalsExp(db.cards.answerFace),
+                      db.decoyPools.face.equalsExp(db.cards.answerFace) &
+                      db.decoyPools.status.equals('ready'),
                 ),
               ])
               ..where(db.cards.due.isSmallerOrEqualValue(now))
@@ -57,18 +58,22 @@ class DriftStudyRepository implements StudyRepository {
   @override
   Future<DecoySet?> decoySetFor(int entryId, Face answerFace) async {
     final pool =
-        await (db.select(db.decoyPools)..where(
-              (pool) =>
-                  pool.entryId.equals(entryId) &
-                  pool.field.equals(answerFace.name),
-            ))
+        await (db.select(db.decoyPools)
+              ..where(
+                (pool) =>
+                    pool.entryId.equals(entryId) &
+                    pool.face.equals(answerFace.name) &
+                    pool.status.equals('ready'),
+              )
+              ..orderBy([(pool) => OrderingTerm.asc(pool.lang)])
+              ..limit(1))
             .getSingleOrNull();
     if (pool == null) return null;
 
     return DecoySet(
       id: pool.id,
       entryId: pool.entryId,
-      answerFace: Face.values.byName(pool.field),
+      answerFace: Face.values.byName(pool.face),
       decoys: (jsonDecode(pool.items) as List).cast<String>(),
     );
   }

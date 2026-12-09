@@ -55,7 +55,7 @@ void main() {
 
       final log = (await db.select(db.reviewLogs).get()).single;
       expect(log.cardId, cardId);
-      expect(log.rating, Grade.again.name);
+      expect(log.grade, Grade.again.name);
       expect(log.correct, isTrue);
     },
   );

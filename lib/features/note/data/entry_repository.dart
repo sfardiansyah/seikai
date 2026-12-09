@@ -28,6 +28,7 @@ class DriftEntryRepository implements EntryRepository {
           .into(db.entries)
           .insert(
             EntriesCompanion.insert(
+              writing: entry.reading == entry.kanji ? 'kana' : 'kanji',
               kanji: entry.kanji,
               reading: entry.reading,
               gloss: entry.gloss,

@@ -2,13 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/widgets/load_error.dart';
 import '../../note/domain/card.dart' as domain;
 import '../../note/domain/entry.dart';
 import '../../note/domain/face.dart';
+import 'providers.dart';
 
 class DeckScreen extends ConsumerWidget {
   const DeckScreen({super.key});
@@ -30,7 +30,10 @@ class DeckScreen extends ConsumerWidget {
           IconButton(
             tooltip: l10n.addEntry,
             icon: const Icon(Icons.add),
-            onPressed: () => Navigator.of(context).pushNamed(Routes.insert),
+            onPressed: () async {
+              await Navigator.of(context).pushNamed(Routes.insert);
+              ref.invalidate(entriesProvider);
+            },
           ),
           if (kDebugMode)
             IconButton(

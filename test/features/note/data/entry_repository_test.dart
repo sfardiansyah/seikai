@@ -33,6 +33,11 @@ void main() {
       stored.single.cards.map((card) => (card.promptFace, card.answerFace)),
       contains((Face.reading, Face.gloss)),
     );
+
+    final row = await (db.select(
+      db.entries,
+    )..where((entry) => entry.id.equals(saved.id))).getSingle();
+    expect(row.writing, 'kanji');
   });
 
   test(

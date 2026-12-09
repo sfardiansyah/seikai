@@ -13,7 +13,7 @@ Future<void> seedReviewableEntry(AppDatabase db) async {
       .insert(
         DecksCompanion.insert(
           name: 'Test deck',
-          meaningLang: 'id',
+          glossLang: 'id',
           createdAt: now,
         ),
       );
@@ -22,6 +22,7 @@ Future<void> seedReviewableEntry(AppDatabase db) async {
       .insert(
         EntriesCompanion.insert(
           deckId: Value(deckId),
+          writing: 'kanji',
           kanji: '猫',
           reading: 'ねこ',
           gloss: 'kucing',
@@ -45,7 +46,7 @@ Future<void> seedReviewableEntry(AppDatabase db) async {
       .insert(
         DecoyPoolsCompanion.insert(
           entryId: entryId,
-          field: Face.gloss.name,
+          face: Face.gloss.name,
           items: jsonEncode(['anjing', 'burung', 'ikan']),
           status: const Value('ready'),
           source: const Value('test'),

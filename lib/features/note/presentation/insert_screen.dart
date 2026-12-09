@@ -7,6 +7,7 @@ import '../../../core/di/providers.dart';
 import '../../../core/l10n/app_localizations.dart';
 import '../../dictionary/domain/dictionary.dart';
 import '../application/insert_entry.dart';
+import 'providers.dart';
 
 const _kanjiField = Key('entry.kanji');
 const _readingField = Key('entry.reading');
@@ -117,7 +118,6 @@ class _InsertScreenState extends ConsumerState<InsertScreen> {
       setState(() => _saving = false);
       switch (result) {
         case EntryInserted():
-          ref.invalidate(entriesProvider);
           Navigator.of(context).maybePop();
         case DuplicateEntry():
           _show(l10n.duplicateEntry);

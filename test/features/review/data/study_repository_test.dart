@@ -24,24 +24,28 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('a Card without a Decoy Set is not offered for review', () async {
+  test('a Card is offered once its Decoy Pool is ready', () async {
     const entry = Entry(id: 0, kanji: '猫', reading: 'ねこ', gloss: 'kucing');
     final saved = await entries.add(entry, materialiseCards(entry), now);
 
     expect(await study.nextDueCard(now), isNull);
 
-    await db
+    final poolId = await db
         .into(db.decoyPools)
         .insert(
           DecoyPoolsCompanion.insert(
             entryId: saved.id,
-            field: 'gloss',
+            face: 'gloss',
             items: jsonEncode(['anjing', 'burung', 'ikan']),
-            status: const Value('ready'),
             source: const Value('test'),
             updatedAt: now,
           ),
         );
+
+    expect(await study.nextDueCard(now), isNull);
+
+    await (db.update(db.decoyPools)..where((pool) => pool.id.equals(poolId)))
+        .write(const DecoyPoolsCompanion(status: Value('ready')));
 
     final card = await study.nextDueCard(now);
     expect(card, isNotNull);

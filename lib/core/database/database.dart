@@ -6,7 +6,7 @@ part 'database.g.dart';
 class Decks extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text()();
-  TextColumn get meaningLang => text()();
+  TextColumn get glossLang => text().named('meaning_lang')();
   TextColumn get enabledDirections =>
       text().withDefault(const Constant('[]'))();
   DateTimeColumn get createdAt => dateTime()();
@@ -18,7 +18,7 @@ class Entries extends Table {
 
   // shortcut: deck_id is nullable until #13 adds deck selection; tighten then.
   IntColumn get deckId => integer().nullable().references(Decks, #id)();
-  TextColumn get writing => text().withDefault(const Constant('kanji'))();
+  TextColumn get writing => text()();
   TextColumn get kanji => text()();
   BoolColumn get kanjiEnabled => boolean().withDefault(const Constant(false))();
   TextColumn get reading => text()();
@@ -50,13 +50,13 @@ class Cards extends Table {
 @DataClassName('DecoyPoolRow')
 @TableIndex(
   name: 'decoy_pools_entry_field_lang',
-  columns: {#entryId, #field, #lang},
+  columns: {#entryId, #face, #lang},
   unique: true,
 )
 class DecoyPools extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get entryId => integer().references(Entries, #id)();
-  TextColumn get field => text()();
+  TextColumn get face => text().named('field')();
   TextColumn get lang => text().withDefault(const Constant(''))();
   TextColumn get items => text()();
   TextColumn get status => text().withDefault(const Constant('pending'))();
@@ -77,7 +77,7 @@ class DecoyReports extends Table {
 class GenerationJobs extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get entryId => integer().references(Entries, #id)();
-  TextColumn get fields => text()();
+  TextColumn get faces => text().named('fields')();
   IntColumn get attempts => integer().withDefault(const Constant(0))();
   DateTimeColumn get nextRetryAt => dateTime().nullable()();
   TextColumn get status => text().withDefault(const Constant('pending'))();
@@ -109,7 +109,7 @@ class ReviewLogs extends Table {
   IntColumn get sessionId =>
       integer().nullable().references(ReviewSessions, #id)();
   IntColumn get roundNo => integer().withDefault(const Constant(0))();
-  TextColumn get rating => text()();
+  TextColumn get grade => text().named('rating')();
   BoolColumn get correct => boolean()();
   TextColumn get chosenOption => text()();
   IntColumn get responseMs => integer()();

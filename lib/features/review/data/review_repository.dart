@@ -18,7 +18,7 @@ class DriftReviewRepository implements ReviewRepository {
           .insert(
             ReviewLogsCompanion.insert(
               cardId: review.cardId,
-              rating: review.grade.name,
+              grade: review.grade.name,
               correct: review.correct,
               chosenOption: review.chosen,
               responseMs: review.responseMs,
