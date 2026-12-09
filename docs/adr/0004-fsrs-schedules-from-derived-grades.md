@@ -5,3 +5,5 @@
 Cards are scheduled with FSRS using its default weights and per-card state in the local database. The four FSRS ratings are not chosen by the user; they are derived from whether the choice was correct and how long it took — a correct choice is "easy", "good", or "hard" by response time, anything slower than the hard threshold is "again", and a wrong one is "again" with an in-session requeue. Raw response time is stored with every Review so thresholds can be retuned without rewriting history.
 
 Alternative: SM-2, rejected because it has no natural four-grade model and because FSRS is what Anki itself moved to. Per-user weight optimisation is deferred; it needs a review history the app will not have at launch.
+
+**Implementation note (2026-12-09).** The shipped `FixedScheduler` is a walking-skeleton stub and violates this decision. Issue #8 replaces it. The rating policy ships fixed per-direction defaults first (the PRD's pre-median table) and switches to rolling medians after 30 correct answers per direction.

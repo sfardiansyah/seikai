@@ -18,18 +18,14 @@ Future<void> main() async {
   runApp(const StartupApp());
 }
 
-typedef AppServices = ({
-  AppDatabase db,
-  ReadingSource reading,
-  GlossSource gloss,
-});
+typedef AppServices = ({AppDatabase db, ReadingSource reading});
 
 /// Opens the local database and the bundled dictionary pack.
 Future<AppServices> openAppServices() async {
   final db = AppDatabase(driftDatabase(name: 'seikai'));
   try {
     final dictionary = await BundledDictionarySource.open();
-    return (db: db, reading: dictionary, gloss: dictionary);
+    return (db: db, reading: dictionary);
   } catch (_) {
     await db.close();
     rethrow;
@@ -80,7 +76,6 @@ class _StartupAppState extends State<StartupApp> {
                 DriftReviewRepository(services.db),
               ),
               readingSourceProvider.overrideWithValue(services.reading),
-              glossSourceProvider.overrideWithValue(services.gloss),
             ],
             child: const SeikaiApp(),
           );

@@ -7,7 +7,7 @@ import 'package:sqlite3/sqlite3.dart';
 import '../../domain/dictionary.dart';
 
 /// Reads the dictionary pack, a read-only SQLite file.
-class SqliteDictionarySource implements ReadingSource, GlossSource {
+class SqliteDictionarySource implements ReadingSource {
   SqliteDictionarySource(this._db);
 
   factory SqliteDictionarySource.open(File file) =>
@@ -31,19 +31,6 @@ class SqliteDictionarySource implements ReadingSource, GlossSource {
     'ORDER BY common DESC, jlpt_level DESC, headword',
     [reading],
   );
-
-  @override
-  Future<String?> gloss(String headword, String reading) async {
-    final spelling = headword.trim();
-    final kana = reading.trim();
-    if (spelling.isEmpty || kana.isEmpty) return null;
-    final rows = _db.select(
-      'SELECT gloss FROM glosses '
-      'WHERE headword = ? AND reading = ? AND reviewed = 1',
-      [spelling, kana],
-    );
-    return rows.isEmpty ? null : rows.first['gloss'] as String;
-  }
 
   List<DictionaryWord> _query(String sql, List<Object?> parameters) {
     final query = (parameters.first as String).trim();

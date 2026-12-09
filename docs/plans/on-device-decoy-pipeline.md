@@ -1,7 +1,8 @@
 # On-device Entry Checks and Decoys
 
-**Status**: proposed; Milestone 0 in progress
+**Status**: superseded for v1; kept as a deferred on-device research track
 **Date**: 2026-12-08
+**Reconciled**: 2026-12-09 (see ADR-0005, ADR-0006, ADR-0007)
 
 ## Goal
 
@@ -99,13 +100,33 @@ valid unknown words, zero valid-alternative Decoys, p95 ≤30 s.
 
 ## Current state
 
-- The debug-only bake-off screen is in `lib/presentation/bake_off_screen.dart`;
-  open it from the deck in debug builds.
-- Qwen3 0.6B and EmbeddingGemma 2 load and run on the Pixel 7 Pro.
-- No production Decoy writer exists yet. ADR 0001 still says “frozen at
-  insert”; it should be amended to “frozen when Reviewable”. ADR 0002 should be
-  revisited after the bake-off.
-- `flutter_onnxruntime` remains until the bake-off decides whether Ruri stays.
+- Superseded for v1; the reconciliation above lists the decisions.
+- ADR-0001 is amended to “frozen when the pool is ready”; ADR-0002 is
+  superseded by ADR-0005.
+- The debug-only bake-off screen remains as research; it and the model
+  dependencies leave the release build (issue #14).
+- Qwen3 0.6B and EmbeddingGemma 2 load and run on the Pixel 7 Pro; the results
+  still stand as the reason v1 does not ship them.
 
 The measured results are in
 [the 2026-12-08 bake-off note](../experiments/2026-12-08-on-device-model-bake-off.md).
+
+## Reconciliation (2026-12-09)
+
+This on-device plan is superseded for v1. The decisions taken are:
+
+- Decoy generation runs in the user's cloud LLM (bring your own key) with local
+  Fallback Decoys. See [ADR-0005](../adr/0005-cloud-llm-decoys-with-local-fallback.md).
+- The Dictionary Pack is downloaded on first launch, not bundled. See issue #10.
+- A Deck's Gloss Language is chosen at creation and cannot be changed. See
+  [ADR-0006](../adr/0006-deck-gloss-language-is-fixed-at-creation.md).
+- The app starts with no Decks and no Cards; the user creates a Deck first.
+- The code moves to feature-first folders. See
+  [ADR-0007](../adr/0007-feature-first-clean-architecture.md).
+- Reading and most kanji Decoys stay local. Only meaning Decoys and
+  kanji-table misses call the LLM.
+- The reviewed Indonesian Gloss pack is removed. Glosses are typed by the user
+  until the LLM slice; JMdict stays the reference for readings and parts of
+  speech.
+- Qwen3 0.6B is not used in v1; the bake-off is the evidence.
+- This document stays as the deferred research track, not the v1 plan.

@@ -1,6 +1,6 @@
 # Indonesian Glosses are a build-time derivative of JMdict
 
-**Status**: accepted
+**Status**: withdrawn 2026-12-09; the reviewed Indonesian Gloss pack was removed. Glosses are user-authored until the LLM slice, and JMdict remains the reference for readings and parts of speech.
 
 No open Japanese→Indonesian gloss dataset exists: JMdict covers English plus several European languages, published JLPT datasets are English or Russian, and the large Indonesian–Japanese dictionaries (Mazii and similar) are proprietary. Indonesian Glosses are therefore produced off-device, once, by translating the Candidate Pool's JMdict English glosses, and shipped as data. A per-entry review flag gates what enters the pool; unreviewed translations are never served as Decoys or prefills.
 

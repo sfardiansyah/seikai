@@ -4,16 +4,28 @@ Japanese vocabulary flashcards for Indonesian speakers. Each word is reviewed as
 multiple-choice questions, and the choice itself grades the card.
 
 This is the insert flow: type a Japanese word, accept or edit the suggested
-Reading and the prefilled Indonesian Gloss, and the Entry materialises six
-Cards (two when it has no Reading). Only Glosses marked reviewed in the Gloss
-pack are prefilled. The deck lists what has been added; the review screen still
+Reading, type the Gloss yourself, and the Entry materialises six Cards (two when
+it has no Reading). JMdict supplies the Reading and part of speech; there is no
+shipped Gloss pack. The deck lists what has been added; the review screen still
 uses the walking-skeleton scheduler.
 
-Decoy generation is the next slice, so newly inserted Cards stay out of the
-review queue until they have a Decoy Set. The on-device plan for that slice is
-in [docs/plans/on-device-decoy-pipeline.md](docs/plans/on-device-decoy-pipeline.md);
-the first model bake-off is in
-[docs/experiments/2026-12-08-on-device-model-bake-off.md](docs/experiments/2026-12-08-on-device-model-bake-off.md).
+Decoy generation is the next product slice, so newly inserted Cards stay out
+of the review queue until they have a Decoy Set.
+
+The v1 direction is settled in the ADRs: Decoys come from local rules and the
+user's own LLM key, with a local Fallback pool so review works offline
+([ADR-0005](docs/adr/0005-cloud-llm-decoys-with-local-fallback.md)); the
+Dictionary Pack downloads on first launch (issue #10); a Deck's Gloss Language
+is fixed at creation
+([ADR-0006](docs/adr/0006-deck-gloss-language-is-fixed-at-creation.md)); and
+the code moves to feature-first folders
+([ADR-0007](docs/adr/0007-feature-first-clean-architecture.md)).
+
+The on-device plan is deferred, not deleted:
+[docs/plans/on-device-decoy-pipeline.md](docs/plans/on-device-decoy-pipeline.md)
+and the first model bake-off in
+[docs/experiments/2026-12-08-on-device-model-bake-off.md](docs/experiments/2026-12-08-on-device-model-bake-off.md)
+remain the evidence for not shipping a small model in v1.
 
 ## Run
 
@@ -32,56 +44,29 @@ flutter test
 
 ## Rebuild the dictionary pack
 
-The bundled N5–N4 pack is generated, not hand-edited:
+The packaged N5–N4 pack is generated, not hand-edited:
 
 ```sh
 dart run tool/build_dictionary.dart \
   --jmdict jmdict-eng.json \
   --jlpt JLPT_vocab_ALL.json \
-  --glosses tool/glosses/id.json \
   --out assets/dictionary/core.sqlite
 ```
 
-Inputs are the JMdict, JLPT and Gloss sources credited below. The script keeps
-only the levels passed with `--levels` (default `5,4`) and prints reviewed
-versus translated coverage for the top 2000 words.
-
-## Translate and review Glosses
-
-`tool/glosses/id.json` holds the Indonesian Gloss for every core word with its
-`reviewed` flag. `tool/translate_glosses.dart` fills missing or changed entries
-from JMdict English glosses and preserves review decisions:
-
-```sh
-dart run tool/translate_glosses.dart \
-  --jmdict jmdict-eng.json \
-  --dictionary assets/dictionary/core.sqlite
-```
-
-Machine translations start unreviewed. To review them, export a spreadsheet,
-correct the Glosses and set `reviewed` to `1`, then import it:
-
-```sh
-dart run tool/review_glosses.dart --export
-# edit tool/glosses/id.tsv
-dart run tool/review_glosses.dart --import
-```
-
-Re-run `build_dictionary.dart` afterwards. Unreviewed Glosses are stored but
-never served to the app.
+Inputs are the JMdict and JLPT sources credited below. The script keeps only
+the levels passed with `--levels` (default `5,4`). Glosses are not part of the
+pack; the user types them, and AI suggestions arrive with the LLM slice.
 
 ## Dictionary data and licences
 
-The bundled `assets/dictionary/core.sqlite` is a modified, reduced subset of:
+The packaged `assets/dictionary/core.sqlite` is a modified, reduced subset of:
 
 - **JMdict**, © Electronic Dictionary Research and Development Group (EDRDG),
   via [jmdict-simplified](https://github.com/scriptin/jmdict-simplified),
   licensed under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
   Changes: reduced to the N5–N4 word list, readings and parts of speech
-  normalised into the app's pack schema, JLPT levels joined in, and the English
-  glosses machine-translated into Indonesian (`tool/glosses/id.json`). The
-  translation output is a derivative of JMdict and carries the same licence.
+  normalised into the app's pack schema, and JLPT levels joined in.
 - **JLPT vocabulary lists** by Jonathan Waller
   ([tanos.co.uk](https://www.tanos.co.uk/jlpt/)), licensed under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), distributed as

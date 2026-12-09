@@ -19,12 +19,10 @@ const _saveButton = Key('entry.save');
 void main() {
   Widget app({
     ReadingSource source = const FakeReadingSource(),
-    GlossSource gloss = const FakeGlossSource(),
     FakeEntryRepository? entries,
   }) => ProviderScope(
     overrides: [
       readingSourceProvider.overrideWithValue(source),
-      glossSourceProvider.overrideWithValue(gloss),
       entryRepositoryProvider.overrideWithValue(
         entries ?? FakeEntryRepository(),
       ),
@@ -106,36 +104,7 @@ void main() {
     expect(textOf(tester, _readingField), 'ねこちゃん');
   });
 
-  testWidgets('a reviewed dictionary word prefills an editable Gloss', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byKey(_kanjiField), '猫');
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pumpAndSettle();
-
-    expect(textOf(tester, _glossField), 'kucing');
-
-    await tester.enterText(find.byKey(_glossField), 'kucing rumahan');
-    expect(textOf(tester, _glossField), 'kucing rumahan');
-  });
-
-  testWidgets('a word without a reviewed Gloss leaves the field empty', (
-    tester,
-  ) async {
-    await tester.pumpWidget(app());
-    await tester.pumpAndSettle();
-
-    await tester.enterText(find.byKey(_kanjiField), '食べる');
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pumpAndSettle();
-
-    expect(textOf(tester, _glossField), isEmpty);
-  });
-
-  testWidgets('tapping a suggestion fills the spelling, Reading and Gloss', (
+  testWidgets('tapping a suggestion fills the spelling and Reading', (
     tester,
   ) async {
     await tester.pumpWidget(app());
@@ -150,7 +119,22 @@ void main() {
 
     expect(textOf(tester, _kanjiField), '猫');
     expect(textOf(tester, _readingField), 'ねこ');
-    expect(textOf(tester, _glossField), 'kucing');
+    expect(textOf(tester, _glossField), isEmpty);
+  });
+
+  testWidgets('a typed Gloss survives picking a suggestion', (tester) async {
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byKey(_kanjiField), 'ねこ');
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(_glossField), 'kucing rumahan');
+
+    await tester.tap(find.text('猫'));
+    await tester.pumpAndSettle();
+
+    expect(textOf(tester, _glossField), 'kucing rumahan');
   });
 
   testWidgets('saving a dictionary word creates six Cards', (tester) async {
@@ -301,14 +285,6 @@ class FakeReadingSource implements ReadingSource {
 
   @override
   Future<List<DictionaryWord>> homophones(String reading) async => const [];
-}
-
-class FakeGlossSource implements GlossSource {
-  const FakeGlossSource();
-
-  @override
-  Future<String?> gloss(String headword, String reading) async =>
-      headword == '猫' && reading == 'ねこ' ? 'kucing' : null;
 }
 
 class FailingReadingSource implements ReadingSource {

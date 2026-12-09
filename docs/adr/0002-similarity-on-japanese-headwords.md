@@ -1,6 +1,6 @@
 # Similarity is computed on Japanese headwords, not on gloss text
 
-**Status**: accepted
+**Status**: superseded by ADR-0005 (cloud LLM decoys with local fallback); kept for the deferred on-device track
 
 Choosing a gloss Decoy means finding "a word this learner could confuse with the target". We compare the Japanese headwords with a Japanese-only sentence encoder (Ruri v3 30m, Apache 2.0, ~40 MB int8) rather than comparing Gloss text with a multilingual model. Retrieval is lexical, and the Gloss Language only decides which text is displayed.
 

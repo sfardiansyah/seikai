@@ -2,6 +2,8 @@
 
 A Japanese vocabulary trainer for Indonesian speakers. Each word is reviewed as multiple-choice questions in six directions, and the choice itself grades the card.
 
+The PRD calls an Entry a **Note** and a Gloss a **Meaning**; this repo keeps Entry and Gloss.
+
 ## Language
 
 **Entry**:
@@ -9,7 +11,7 @@ A vocabulary item the user inserts — one Japanese word with its reading and a 
 _Avoid_: Note, vocab, word (when referring to the inserted item)
 
 **Deck**:
-A set of Entries the user studies together.
+A set of Entries the user studies together, with one Gloss Language.
 _Avoid_: Collection, folder, list
 
 **Card**:
@@ -44,12 +46,16 @@ _Avoid_: Distractor, wrong answer, foil
 The three Decoys stored for one Answer Face. Every Card with that Answer Face shares the set.
 _Avoid_: Options, choices
 
+**Decoy Pool**:
+A Decoy Set plus its status, source and prompt version, as stored for one Answer Face. Generation, upgrading and bad-decoy refills operate on the pool.
+_Avoid_: Decoy bank, option list
+
 **Gloss**:
-An Entry's meaning, written in the Entry's Gloss Language.
+An Entry's meaning, written in its Deck's Gloss Language. Typed by the user until the LLM slice fills it.
 _Avoid_: Definition, translation
 
 **Entry Check**:
-An advisory check of an Entry's kanji, Reading and Gloss against the Dictionary Pack and the on-device Model. It never blocks saving.
+An advisory check of an Entry's kanji, Reading and Gloss against the Dictionary Pack and, when a key exists, an LLM. It never blocks saving.
 _Avoid_: Validation, lint
 
 **Reading**:
@@ -77,7 +83,7 @@ One sitting in which due Cards are shown until the queue empties.
 _Avoid_: Study session, run, batch
 
 **Candidate Pool**:
-The fixed set of dictionary words from which Decoys are drawn.
+The fixed set of dictionary words from which dictionary-based Fallback Decoys are drawn.
 _Avoid_: Pool, corpus
 
 **Dictionary Word**:
@@ -85,7 +91,7 @@ A candidate word in the Dictionary Pack: its spelling, Reading, part of speech, 
 _Avoid_: JMdict entry, lookup result
 
 **Dictionary Pack**:
-The offline SQLite reduction of JMdict shipped with the app. The core pack covers N5–N4; the full pack downloads later.
+The offline SQLite reduction of JMdict, downloaded on first launch. It covers N5–N1 and is the source of readings and dictionary-based Decoys.
 _Avoid_: Database, dictionary DB
 
 **JLPT Level**:
@@ -93,17 +99,25 @@ The N5–N1 band a Dictionary Word is assigned to.
 _Avoid_: Difficulty
 
 **Gloss Language**:
-The language an Entry's Gloss and gloss Decoys are written in. One per Entry; a Card's options always share it.
+The language a Deck's Glosses and gloss Decoys are written in. One per Deck, chosen when the Deck is created and never changed; a Card's options always share it.
 _Avoid_: Locale (that is the UI language), translation
 
 **Reviewable Entry**:
-An Entry whose every existing Answer Face has a Decoy Set. Only the Cards of a Reviewable Entry enter a Review Session.
+An Entry whose every existing Answer Face has a ready Decoy Pool with three valid Decoys. Only the Cards of a Reviewable Entry enter a Review Session.
 _Avoid_: Ready, complete
 
 **Model Pack**:
-The downloaded on-device model weights and tokenizer used for Entry Checks and Decoy generation.
-_Avoid_: AI, LLM (when referring to the shipped asset)
+The downloaded on-device model weights and tokenizer. Deferred from v1; v1 uses a user's LLM API key and local Fallback Decoys instead.
+_Avoid_: AI, LLM (when referring to the asset)
 
 **Fallback Decoys**:
-Dictionary-based or deterministic Decoys used when the Model Pack is unavailable or cannot produce a valid Decoy Set.
+Decoys produced without an LLM: user-typed, from the Dictionary Pack, or from other Entries in the same Deck and Gloss Language. A Fallback pool is ready at save and may later be upgraded by an LLM.
 _Avoid_: Temporary decoys, offline decoys
+
+**Generation Job**:
+Queued work that fills or upgrades a Decoy Pool. It retries with backoff and records its status.
+_Avoid_: Task, background call
+
+**LLM Provider**:
+A user-supplied API key, model and base URL that the app calls directly. The key lives in secure storage, never in SQLite.
+_Avoid_: AI service, backend

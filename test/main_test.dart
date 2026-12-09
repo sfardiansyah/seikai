@@ -19,11 +19,7 @@ void main() {
         open: () async {
           attempts++;
           if (attempts == 1) throw StateError('no storage');
-          return (
-            db: db,
-            reading: const _EmptyReadingSource(),
-            gloss: const _EmptyGlossSource(),
-          );
+          return (db: db, reading: const _EmptyReadingSource());
         },
       ),
     );
@@ -47,11 +43,4 @@ class _EmptyReadingSource implements ReadingSource {
 
   @override
   Future<List<DictionaryWord>> homophones(String reading) async => const [];
-}
-
-class _EmptyGlossSource implements GlossSource {
-  const _EmptyGlossSource();
-
-  @override
-  Future<String?> gloss(String headword, String reading) async => null;
 }

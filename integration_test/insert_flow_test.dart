@@ -30,7 +30,6 @@ void main() {
           studyRepositoryProvider.overrideWithValue(DriftStudyRepository(db)),
           reviewRepositoryProvider.overrideWithValue(DriftReviewRepository(db)),
           readingSourceProvider.overrideWithValue(dictionary),
-          glossSourceProvider.overrideWithValue(dictionary),
         ],
         child: const SeikaiApp(),
       ),
@@ -53,7 +52,7 @@ void main() {
     final gloss = tester.widget<TextField>(
       find.byKey(const Key('entry.gloss')),
     );
-    expect(gloss.controller!.text, 'kucing');
+    expect(gloss.controller!.text, isEmpty);
 
     await tester.enterText(find.byKey(const Key('entry.gloss')), 'kucing');
     await tester.pump();
